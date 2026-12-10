@@ -1,0 +1,227 @@
+{
+  "entities": {
+    "ClassroomRoom": {
+      "title": "ClassroomRoom",
+      "description": "Live classroom session controlled by a teacher for ClassPulse lessons.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "schoolName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "unitId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "activeLessonId": {
+          "type": "string",
+          "enum": ["l1", "l2", "l3", "l4", "l5"]
+        },
+        "activeSlideIndex": {
+          "type": "integer"
+        },
+        "activeClass": {
+          "type": "string",
+          "enum": ["5A", "5B", "5C", "5D", "5E"]
+        },
+        "groupingMode": {
+          "type": "string",
+          "enum": ["all", "solo", "pair", "group"]
+        },
+        "screenFrozen": {
+          "type": "boolean"
+        },
+        "followTeacherSlide": {
+          "type": "boolean"
+        },
+        "unlockedWorksheets": {
+          "type": "array"
+        },
+        "unlockedSections": {
+          "type": "array"
+        },
+        "bonusGate": {
+          "type": "string",
+          "enum": ["auto", "locked", "open"]
+        },
+        "spotlightSubmissionId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "classPoints": {
+          "type": "object"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "roomId",
+        "ownerId",
+        "schoolName",
+        "unitId",
+        "activeLessonId",
+        "activeSlideIndex",
+        "activeClass",
+        "groupingMode",
+        "screenFrozen",
+        "followTeacherSlide",
+        "unlockedWorksheets",
+        "unlockedSections",
+        "bonusGate",
+        "spotlightSubmissionId",
+        "classPoints",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudentSubmission": {
+      "title": "StudentSubmission",
+      "description": "Live interactive worksheet progress and answers for a student, pair, or group.",
+      "type": "object",
+      "properties": {
+        "submissionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roomId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "studentUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "className": {
+          "type": "string",
+          "enum": ["5A", "5B", "5C", "5D", "5E"]
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["solo", "pair", "group"]
+        },
+        "memberNames": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "seatOrGroup": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "worksheetId": {
+          "type": "string",
+          "enum": ["ws1", "ws2", "ws3", "ws4", "ws5"]
+        },
+        "track": {
+          "type": "string",
+          "enum": ["guided", "challenge"]
+        },
+        "activeSection": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "progressPct": {
+          "type": "integer"
+        },
+        "wordBankCount": {
+          "type": "integer"
+        },
+        "needHelp": {
+          "type": "boolean"
+        },
+        "submitted": {
+          "type": "boolean"
+        },
+        "bonusUnlocked": {
+          "type": "boolean"
+        },
+        "bonusCompleted": {
+          "type": "boolean"
+        },
+        "starsAwarded": {
+          "type": "integer"
+        },
+        "teacherNudge": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "answers": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "submissionId",
+        "roomId",
+        "studentUid",
+        "className",
+        "mode",
+        "memberNames",
+        "seatOrGroup",
+        "worksheetId",
+        "track",
+        "activeSection",
+        "progressPct",
+        "wordBankCount",
+        "needHelp",
+        "submitted",
+        "bonusUnlocked",
+        "bonusCompleted",
+        "starsAwarded",
+        "teacherNudge",
+        "answers",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/ClassroomRoom" },
+      "description": "Live classroom session state controlled by the room owner (teacher)."
+    },
+    "/rooms/{roomId}/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/StudentSubmission" },
+      "description": "Per-student or per-team worksheet submissions scoped to a parent room."
+    }
+  }
+}

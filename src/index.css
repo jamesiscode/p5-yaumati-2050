@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --stage-bg: #0B1220;
+    --stage-surface: #0F172A;
+    --panel-surface: #131F35;
+    --ink-light: #F1F5F9;
+    --ink-muted: #94A3B8;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body, #root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    background: var(--stage-bg);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--ink-light);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.font-display {
+  font-family: 'Outfit', sans-serif;
+}
+
+.font-body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.font-mono {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+/* Fixed 1280x720 Presentation Stage */
+#stage-scaler {
+  width: 1280px;
+  height: 720px;
+  position: relative;
+  background: radial-gradient(circle at 20% 10%, #16243D 0%, #0D1628 65%, #09101E 100%);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+  flex-shrink: 0;
+}
+
+#stage-scaler.stage-fullscreen {
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+
+.slide-container {
+  position: absolute;
+  inset: 0;
+  padding: 52px 48px 40px 48px;
+  display: flex;
+  flex-direction: column;
+  animation: slideEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes slideEnter {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.anim-pop {
+  animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Confetti Pieces */
+.confetti-piece {
+  position: absolute;
+  top: -16px;
+  border-radius: 2px;
+  animation: confettiDrop linear forwards;
+}
+
+@keyframes confettiDrop {
+  0% {
+    transform: translateY(-10px) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-container,
+  .anim-pop,
+  .confetti-piece {
+    animation: none !important;
+  }
+}
+
+/* Crisp Print Styles for Worksheets, Offline Cards & EDB Rubric */
+@page {
+  margin: 10mm;
+}
+
+@media print {
+  html, body, #root, .app-shell-root {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border-color: #0F172A !important;
+    max-width: 100% !important;
+  }
+}

@@ -1,0 +1,254 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net — default deny (HK PDPO compliance)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Strict Teacher Allowlist: ONLY verified @ymtcps.edu.hk school teachers or jamesiscairns@gmail.com
+    function isAuthorizedTeacher() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && (
+          request.auth.token.email == 'jamesiscairns@gmail.com'
+          || request.auth.token.email.matches('^[^@]+@ymtcps\\.edu\\.hk$')
+        );
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'jamesiscairns@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRoomCode(id) {
+      return id is string && id.size() >= 4 && id.size() <= 16 && id.matches('^[A-Z0-9_\\-]+$');
+    }
+
+    function isValidClassPoints(pts) {
+      return pts is map
+        && pts.keys().hasAll(['5A', '5B', '5C', '5D', '5E'])
+        && pts.keys().hasOnly(['5A', '5B', '5C', '5D', '5E'])
+        && pts['5A'] is int && pts['5A'] >= 0 && pts['5A'] <= 9999
+        && pts['5B'] is int && pts['5B'] >= 0 && pts['5B'] <= 9999
+        && pts['5C'] is int && pts['5C'] >= 0 && pts['5C'] <= 9999
+        && pts['5D'] is int && pts['5D'] >= 0 && pts['5D'] <= 9999
+        && pts['5E'] is int && pts['5E'] >= 0 && pts['5E'] <= 9999;
+    }
+
+    function isValidRoom(data) {
+      return data.keys().hasAll([
+          'roomId', 'ownerId', 'schoolName', 'unitId', 'activeLessonId',
+          'activeSlideIndex', 'activeClass', 'groupingMode', 'screenFrozen',
+          'followTeacherSlide', 'unlockedWorksheets', 'unlockedSections',
+          'bonusGate', 'spotlightSubmissionId', 'classPoints', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'roomId', 'ownerId', 'schoolName', 'unitId', 'activeLessonId',
+          'activeSlideIndex', 'activeClass', 'groupingMode', 'screenFrozen',
+          'followTeacherSlide', 'unlockedWorksheets', 'unlockedSections',
+          'bonusGate', 'spotlightSubmissionId', 'classPoints', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidRoomCode(data.roomId)
+        && isValidId(data.ownerId)
+        && data.schoolName is string && data.schoolName.size() >= 1 && data.schoolName.size() <= 120
+        && data.unitId is string && data.unitId.size() >= 1 && data.unitId.size() <= 64
+        && data.activeLessonId in ['l1', 'l2', 'l3', 'l4', 'l5']
+        && data.activeSlideIndex is int && data.activeSlideIndex >= 0 && data.activeSlideIndex <= 40
+        && data.activeClass in ['5A', '5B', '5C', '5D', '5E']
+        && data.groupingMode in ['all', 'solo', 'pair', 'group']
+        && data.screenFrozen is bool
+        && data.followTeacherSlide is bool
+        && data.unlockedWorksheets is list && data.unlockedWorksheets.size() <= 5
+        && data.unlockedWorksheets.hasOnly(['ws1', 'ws2', 'ws3', 'ws4', 'ws5'])
+        && data.unlockedSections is list && data.unlockedSections.size() <= 6
+        && data.unlockedSections.hasOnly(['spark', 'discover', 'wordbank', 'challenge', 'bonus'])
+        && data.bonusGate in ['auto', 'locked', 'open']
+        && data.spotlightSubmissionId is string && data.spotlightSubmissionId.size() <= 128
+        && isValidClassPoints(data.classPoints)
+        && data.status in ['active', 'archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubmission(data) {
+      return data.keys().hasAll([
+          'submissionId', 'roomId', 'studentUid', 'className', 'mode',
+          'memberNames', 'seatOrGroup', 'worksheetId', 'track', 'activeSection',
+          'progressPct', 'wordBankCount', 'needHelp', 'submitted',
+          'bonusUnlocked', 'bonusCompleted', 'starsAwarded', 'teacherNudge',
+          'answers', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'submissionId', 'roomId', 'studentUid', 'className', 'mode',
+          'memberNames', 'seatOrGroup', 'worksheetId', 'track', 'activeSection',
+          'progressPct', 'wordBankCount', 'needHelp', 'submitted',
+          'bonusUnlocked', 'bonusCompleted', 'starsAwarded', 'teacherNudge',
+          'answers', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.submissionId)
+        && isValidRoomCode(data.roomId)
+        && isValidId(data.studentUid)
+        && data.className in ['5A', '5B', '5C', '5D', '5E']
+        && data.mode in ['solo', 'pair', 'group']
+        && data.memberNames is string && data.memberNames.size() >= 1 && data.memberNames.size() <= 200
+        && data.seatOrGroup is string && data.seatOrGroup.size() >= 1 && data.seatOrGroup.size() <= 32
+        && data.worksheetId in ['ws1', 'ws2', 'ws3', 'ws4', 'ws5']
+        && data.track in ['guided', 'challenge']
+        && data.activeSection is string && data.activeSection.size() <= 32
+        && data.progressPct is int && data.progressPct >= 0 && data.progressPct <= 100
+        && data.wordBankCount is int && data.wordBankCount >= 0 && data.wordBankCount <= 30
+        && data.needHelp is bool
+        && data.submitted is bool
+        && data.bonusUnlocked is bool
+        && data.bonusCompleted is bool
+        && data.starsAwarded is int && data.starsAwarded >= 0 && data.starsAwarded <= 5
+        && data.teacherNudge is string && data.teacherNudge.size() <= 200
+        && data.answers is map && data.answers.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /rooms/{roomId} {
+      // Students (silent Anonymous Auth) may ONLY read an active room by exact room code; teachers may read their own rooms.
+      allow get: if isValidRoomCode(roomId) && (
+        (isAuthorizedTeacher() && (existing().ownerId == request.auth.uid || isAdmin())) ||
+        (isSignedIn() && existing().status == 'active')
+      );
+
+      // Listing rooms is strictly limited to authorized school teachers.
+      allow list: if isAuthorizedTeacher() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      // Only authorized @ymtcps.edu.hk teachers or admin may create rooms.
+      allow create: if isAuthorizedTeacher()
+        && isValidRoomCode(roomId)
+        && isValidRoom(incoming())
+        && incoming().roomId == roomId
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAuthorizedTeacher()
+        && isValidRoomCode(roomId)
+        && isValidRoom(incoming())
+        && incoming().roomId == existing().roomId
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() || (
+            existing().ownerId == request.auth.uid
+            && existing().status != 'archived'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'schoolName', 'activeLessonId', 'activeSlideIndex', 'activeClass',
+              'groupingMode', 'screenFrozen', 'followTeacherSlide',
+              'unlockedWorksheets', 'unlockedSections', 'bonusGate',
+              'spotlightSubmissionId', 'classPoints', 'status', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAuthorizedTeacher()
+        && isValidRoomCode(roomId)
+        && (existing().ownerId == request.auth.uid || isAdmin());
+
+      match /submissions/{submissionId} {
+        function getParentRoom() {
+          return get(/databases/$(database)/documents/rooms/$(roomId)).data;
+        }
+
+        function isRoomOwner() {
+          return exists(/databases/$(database)/documents/rooms/$(roomId))
+            && getParentRoom().ownerId == request.auth.uid;
+        }
+
+        // HK PDPO: A student tablet may ONLY read its own submission doc; ONLY the authorized teacher can read all submissions.
+        allow get: if isValidRoomCode(roomId)
+          && isValidId(submissionId)
+          && (
+            (isSignedIn() && existing().studentUid == request.auth.uid) ||
+            (isAuthorizedTeacher() && (isRoomOwner() || isAdmin()))
+          );
+
+        // Listing all student submissions is strictly restricted to the authorized school teacher who owns the room.
+        allow list: if isAuthorizedTeacher() && (isRoomOwner() || isAdmin());
+
+        // Student tablet (Anonymous Auth) can create ONLY its own submission inside an active teacher room.
+        allow create: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidId(submissionId)
+          && isValidSubmission(incoming())
+          && incoming().submissionId == submissionId
+          && incoming().roomId == roomId
+          && incoming().studentUid == request.auth.uid
+          && incoming().starsAwarded == 0
+          && incoming().teacherNudge == ''
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/rooms/$(roomId))
+          && getParentRoom().status == 'active';
+
+        allow update: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidId(submissionId)
+          && isValidSubmission(incoming())
+          && incoming().submissionId == existing().submissionId
+          && incoming().roomId == existing().roomId
+          && incoming().studentUid == existing().studentUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (
+              existing().studentUid == request.auth.uid
+              && exists(/databases/$(database)/documents/rooms/$(roomId))
+              && getParentRoom().status == 'active'
+              && incoming().starsAwarded == existing().starsAwarded
+              && incoming().teacherNudge == existing().teacherNudge
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'className', 'mode', 'memberNames', 'seatOrGroup', 'worksheetId',
+                'track', 'activeSection', 'progressPct', 'wordBankCount',
+                'needHelp', 'submitted', 'bonusUnlocked', 'bonusCompleted',
+                'answers', 'updatedAt'
+              ])
+            ) ||
+            (
+              isAuthorizedTeacher()
+              && (isRoomOwner() || isAdmin())
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'starsAwarded', 'teacherNudge', 'bonusUnlocked', 'updatedAt'
+              ])
+            )
+          );
+
+        // Authorized teacher can purge/delete all student submissions at end of lesson (HK PDPO DPP2 retention control).
+        allow delete: if isValidRoomCode(roomId)
+          && isValidId(submissionId)
+          && (
+            (isSignedIn() && existing().studentUid == request.auth.uid) ||
+            (isAuthorizedTeacher() && (isRoomOwner() || isAdmin()))
+          );
+      }
+    }
+  }
+}

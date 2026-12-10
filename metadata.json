@@ -1,0 +1,8 @@
+{
+  "name": "Cleopatra\u0027s Report",
+  "description": "An interactive slide presentation for P5\u0027s Cleopatra\u0027s Report",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

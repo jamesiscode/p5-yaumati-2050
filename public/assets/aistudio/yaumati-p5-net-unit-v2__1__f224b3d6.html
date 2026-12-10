@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yaumati 2050: Past, Present & Future — Primary 5 NET Interactive Unit</title>
+<style>
+  :root {
+    --bg-deep: #050914;
+    --bg-mid: #0b132b;
+    --glass: rgba(15, 23, 42, 0.82);
+    --glass-light: rgba(30, 41, 59, 0.72);
+    --cyan: #22d3ee;
+    --cyan-dim: rgba(34, 211, 238, 0.16);
+    --emerald: #34d399;
+    --emerald-dim: rgba(52, 211, 153, 0.16);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251, 191, 36, 0.16);
+    --violet: #a78bfa;
+    --violet-dim: rgba(167, 139, 250, 0.18);
+    --coral: #fb7185;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border-glow: rgba(34, 211, 238, 0.35);
+    --border-subtle: rgba(148, 163, 184, 0.22);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-deep);
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.14) 0%, transparent 38%),
+      radial-gradient(circle at 85% 20%, rgba(167, 139, 250, 0.14) 0%, transparent 40%),
+      radial-gradient(circle at 50% 90%, rgba(52, 211, 153, 0.10) 0%, transparent 45%),
+      linear-gradient(rgba(34, 211, 238, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 211, 238, 0.045) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    background-attachment: fixed;
+    color: var(--text-main);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+
+  /* Top Navigation Bar */
+  .topbar {
+    background: rgba(6, 11, 25, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-glow);
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    background: linear-gradient(135deg, #06b6d4, #3b82f6);
+    color: #04101f;
+    font-weight: 800;
+    font-size: 0.76rem;
+    padding: 4px 9px;
+    border-radius: 5px;
+    letter-spacing: 0.6px;
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+  }
+
+  .brand h1 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    background: linear-gradient(90deg, #ffffff, #67e8f9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .nav-btn {
+    background: rgba(30, 41, 59, 0.7);
+    color: #cbd5e1;
+    border: 1px solid var(--border-subtle);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .nav-btn:hover {
+    border-color: var(--cyan);
+    color: #fff;
+    background: rgba(34, 211, 238, 0.15);
+  }
+
+  .nav-btn.active {
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.25), rgba(59, 130, 246, 0.3));
+    color: #fff;
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.3);
+  }
+
+  .nav-btn.ws-tab.active {
+    background: linear-gradient(135deg, rgba(52, 211, 153, 0.25), rgba(16, 185, 129, 0.3));
+    border-color: var(--emerald);
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.28);
+  }
+
+  /* Classroom Utility Strip */
+  .utility-bar {
+    background: rgba(11, 19, 43, 0.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 8px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .points-strip, .mode-switcher, .timer-box {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .strip-label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+  }
+
+  .class-pill {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 2px 6px;
+    gap: 5px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+
+  .class-pill span {
+    color: var(--amber);
+    min-width: 16px;
+    text-align: center;
+  }
+
+  .class-pill button {
+    background: rgba(34, 211, 238, 0.2);
+    color: var(--cyan);
+    border: 1px solid rgba(34, 211, 238, 0.4);
+    border-radius: 4px;
+    width: 19px;
+    height: 19px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .class-pill button:hover {
+    background: var(--cyan);
+    color: #050914;
+  }
+
+  .class-pill button.minus {
+    background: rgba(148, 163, 184, 0.15);
+    color: #94a3b8;
+    border-color: rgba(148, 163, 184, 0.3);
+  }
+
+  .mode-btn {
+    border: 1px solid var(--border-subtle);
+    background: rgba(30, 41, 59, 0.75);
+    color: #cbd5e1;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .mode-btn.active[data-mode="all"] { background: var(--cyan); color: #050914; border-color: var(--cyan); }
+  .mode-btn.active[data-mode="solo"] { background: var(--emerald); color: #050914; border-color: var(--emerald); }
+  .mode-btn.active[data-mode="pair"] { background: var(--amber); color: #050914; border-color: var(--amber); }
+  .mode-btn.active[data-mode="group"] { background: var(--violet); color: #050914; border-color: var(--violet); }
+
+  .timer-display {
+    font-family: 'Courier New', monospace;
+    font-weight: 800;
+    font-size: 0.98rem;
+    background: #020617;
+    color: var(--amber);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    padding: 2px 10px;
+    border-radius: 5px;
+    min-width: 64px;
+    text-align: center;
+    box-shadow: inset 0 0 8px rgba(251, 191, 36, 0.2);
+  }
+
+  .timer-btn {
+    background: rgba(30, 41, 59, 0.9);
+    color: #e2e8f0;
+    border: 1px solid var(--border-subtle);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .timer-btn:hover {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1150px;
+    margin: 20px auto;
+    padding: 0 18px 44px;
+  }
+
+  .view-section {
+    display: none;
+  }
+
+  .view-section.active {
+    display: block;
+  }
+
+  /* Slide Viewer Controls */
+  .slide-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .slide-nav-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .slide-arrow {
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(59, 130, 246, 0.28));
+    color: #fff;
+    border: 1px solid var(--cyan);
+    padding: 7px 15px;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.88rem;
+  }
+
+  .slide-arrow:hover:not(:disabled) {
+    background: var(--cyan);
+    color: #050914;
+  }
+
+  .slide-arrow:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .slide-counter {
+    font-weight: 700;
+    color: var(--cyan);
+    font-size: 0.92rem;
+  }
+
+  /* Futuristic HUD Slide Stage */
+  .slide-stage {
+    position: relative;
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    border: 1.5px solid var(--border-glow);
+    border-radius: 16px;
+    min-height: 550px;
+    padding: 28px 34px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), inset 0 0 30px rgba(34, 211, 238, 0.06);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  /* Corner HUD Brackets */
+  .slide-stage::before, .slide-stage::after {
+    content: "";
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    pointer-events: none;
+  }
+  .slide-stage::before {
+    top: 10px;
+    left: 10px;
+    border-top: 2.5px solid var(--cyan);
+    border-left: 2.5px solid var(--cyan);
+  }
+  .slide-stage::after {
+    bottom: 10px;
+    right: 10px;
+    border-bottom: 2.5px solid var(--emerald);
+    border-right: 2.5px solid var(--emerald);
+  }
+
+  .slide-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1.5px solid rgba(34, 211, 238, 0.3);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    gap: 12px;
+  }
+
+  .slide-kicker {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--cyan);
+  }
+
+  .slide-title {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin-top: 2px;
+    text-shadow: 0 2px 10px rgba(34, 211, 238, 0.25);
+  }
+
+  .slide-time-tag {
+    background: var(--amber-dim);
+    color: var(--amber);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    font-weight: 700;
+    font-size: 0.84rem;
+    padding: 5px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .slide-body {
+    flex: 1;
+    font-size: 1.05rem;
+  }
+
+  .slide-footer {
+    margin-top: 18px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  /* Futuristic SVG Visual Banner inside Slides */
+  .hero-graphic {
+    width: 100%;
+    height: 155px;
+    border-radius: 12px;
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    margin-bottom: 14px;
+    background: linear-gradient(180deg, #071126 0%, #0f2147 100%);
+    overflow: hidden;
+  }
+
+  /* Mode Cards inside Slides */
+  .modes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .mode-card {
+    border-radius: 12px;
+    padding: 14px 16px;
+    border: 1.5px solid transparent;
+    background: rgba(15, 23, 42, 0.85);
+    transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+
+  .mode-card.solo {
+    background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(15, 23, 42, 0.9));
+    border-color: rgba(52, 211, 153, 0.45);
+  }
+  .mode-card.pair {
+    background: linear-gradient(145deg, rgba(245, 158, 11, 0.14), rgba(15, 23, 42, 0.9));
+    border-color: rgba(251, 191, 36, 0.45);
+  }
+  .mode-card.group {
+    background: linear-gradient(145deg, rgba(139, 92, 246, 0.16), rgba(15, 23, 42, 0.9));
+    border-color: rgba(167, 139, 250, 0.48);
+  }
+
+  .mode-card h4 {
+    font-size: 0.92rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.3px;
+  }
+
+  .mode-card.solo h4 { color: var(--emerald); }
+  .mode-card.pair h4 { color: var(--amber); }
+  .mode-card.group h4 { color: var(--violet); }
+
+  .mode-card p, .mode-card ul {
+    font-size: 0.92rem;
+    color: #e2e8f0;
+  }
+
+  .mode-card ul {
+    padding-left: 18px;
+  }
+
+  body.filter-solo .mode-card:not(.solo),
+  body.filter-pair .mode-card:not(.pair),
+  body.filter-group .mode-card:not(.group) {
+    opacity: 0.22;
+  }
+
+  body.filter-solo .mode-card.solo { box-shadow: 0 0 18px rgba(52, 211, 153, 0.3); }
+  body.filter-pair .mode-card.pair { box-shadow: 0 0 18px rgba(251, 191, 36, 0.3); }
+  body.filter-group .mode-card.group { box-shadow: 0 0 18px rgba(167, 139, 250, 0.3); }
+
+  /* Callout Boxes */
+  .callout-box {
+    background: rgba(30, 41, 59, 0.65);
+    border-left: 4px solid var(--cyan);
+    padding: 13px 16px;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 12px;
+    color: #f1f5f9;
+  }
+
+  .callout-box.gold {
+    background: rgba(251, 191, 36, 0.12);
+    border-left-color: var(--amber);
+  }
+
+  .callout-box.jade {
+    background: rgba(52, 211, 153, 0.12);
+    border-left-color: var(--emerald);
+  }
+
+  .callout-box.violet {
+    background: rgba(167, 139, 250, 0.14);
+    border-left-color: var(--violet);
+  }
+
+  code {
+    background: rgba(34, 211, 238, 0.15);
+    color: #67e8f9;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+  }
+
+  /* Cloze & Interactive Reveal */
+  .cloze-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+  }
+
+  .cloze-item {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 12px;
+  }
+
+  .cloze-word {
+    font-family: 'Courier New', monospace;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--amber);
+    letter-spacing: 1px;
+  }
+
+  .reveal-btn {
+    background: linear-gradient(135deg, #06b6d4, #10b981);
+    color: #04101f;
+    border: none;
+    padding: 5px 12px;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  .answer-text {
+    display: none;
+    margin-top: 6px;
+    font-weight: 700;
+    color: var(--emerald);
+    font-size: 0.95rem;
+  }
+
+  .answer-text.shown {
+    display: block;
+  }
+
+  /* Slide Tables */
+  .slide-stage table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 0.94rem;
+  }
+
+  .slide-stage table.data-table th {
+    background: rgba(34, 211, 238, 0.18);
+    color: var(--cyan);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    text-align: left;
+    padding: 9px 12px;
+  }
+
+  .slide-stage table.data-table td {
+    border: 1px solid var(--border-subtle);
+    padding: 9px 12px;
+    background: rgba(15, 23, 42, 0.65);
+    vertical-align: top;
+  }
+
+  /* Word Bank Styling (Slides) */
+  .word-bank-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 10px 0;
+  }
+
+  .wb-col {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .wb-col h5 {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    color: var(--cyan);
+    border-bottom: 1.5px solid rgba(34, 211, 238, 0.35);
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .wb-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .wb-tag {
+    background: rgba(30, 41, 59, 0.95);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    color: #f8fafc;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.83rem;
+    font-weight: 600;
+  }
+
+  /* Slide Thumbnail Strip */
+  .thumb-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 12px 0;
+    margin-top: 10px;
+  }
+
+  .thumb-btn {
+    background: var(--glass);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 8px 11px;
+    min-width: 138px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+
+  .thumb-btn:hover {
+    border-color: var(--cyan);
+  }
+
+  .thumb-btn.active {
+    border-color: var(--cyan);
+    background: rgba(34, 211, 238, 0.16);
+    color: #fff;
+  }
+
+  .thumb-btn strong {
+    display: block;
+    color: #f8fafc;
+    margin-bottom: 2px;
+  }
+
+  /* Printable Worksheets Styling (Crisp High-Contrast Paper Layout) */
+  .print-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--glass);
+    border: 1px solid var(--border-glow);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+  }
+
+  .print-btn {
+    background: linear-gradient(135deg, #10b981, #06b6d4);
+    color: #04101f;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  .worksheet-sheet {
+    background: #ffffff;
+    color: #0f172a;
+    border: 2px solid #0f172a;
+    padding: 24px 28px;
+    border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    margin-bottom: 24px;
+  }
+
+  .worksheet-sheet code {
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+  }
+
+  .ws-header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+
+  .ws-school {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #475569;
+    letter-spacing: 0.4px;
+  }
+
+  .ws-title {
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 2px 0 8px;
+  }
+
+  .ws-meta-box {
+    background: #f8fafc;
+    border: 1.5px solid #334155;
+    padding: 8px 12px;
+    font-size: 0.86rem;
+    line-height: 1.85;
+  }
+
+  .ws-section {
+    margin-top: 13px;
+  }
+
+  .ws-section-title {
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    display: inline-block;
+    margin-bottom: 7px;
+    border-radius: 3px;
+  }
+
+  .sketch-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .sketch-box {
+    border: 1.5px solid #334155;
+    height: 105px;
+    padding: 6px 10px;
+    font-weight: 700;
+    font-size: 0.86rem;
+  }
+
+  .writing-line {
+    border-bottom: 1.5px solid #475569;
+    height: 29px;
+    margin-bottom: 4px;
+    font-size: 0.94rem;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 3px;
+  }
+
+  .ws-wb-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .ws-wb-col {
+    background: #f8fafc;
+    border: 1.5px solid #64748b;
+    padding: 8px 10px;
+    border-radius: 4px;
+  }
+
+  .ws-wb-col h5 {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    border-bottom: 1.5px solid #0f172a;
+    padding-bottom: 3px;
+    margin-bottom: 5px;
+  }
+
+  .ws-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: 0.92rem;
+  }
+
+  .ws-table th {
+    background: #1e293b;
+    color: #fff;
+    padding: 7px 10px;
+    text-align: left;
+    border: 1px solid #0f172a;
+  }
+
+  .ws-table td {
+    border: 1px solid #334155;
+    padding: 7px 10px;
+    vertical-align: top;
+  }
+
+  .blueprint-split {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 14px;
+    margin-top: 8px;
+  }
+
+  .blueprint-canvas {
+    border: 2px dashed #334155;
+    min-height: 205px;
+    padding: 10px;
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: #475569;
+  }
+
+  /* Offline Visual Cards Grid */
+  .offline-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+
+  .offline-card {
+    background: #ffffff;
+    color: #0f172a;
+    border: 2px solid #0f172a;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+  }
+
+  .offline-card-head {
+    background: linear-gradient(90deg, #0f172a, #1e3a8a);
+    color: #fff;
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  .offline-card-body {
+    padding: 14px;
+  }
+
+  .svg-scene {
+    width: 100%;
+    height: 135px;
+    background: #0b132b;
+    border: 1.5px solid #334155;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 760px) {
+    .word-bank-grid, .ws-wb-grid, .sketch-grid, .blueprint-split {
+      grid-template-columns: 1fr;
+    }
+    .slide-stage {
+      padding: 18px;
+    }
+  }
+
+  /* Print Styles */
+  @media print {
+    body {
+      background: #ffffff !important;
+      background-image: none !important;
+      color: #000000 !important;
+      font-size: 10.5pt;
+    }
+    .topbar, .utility-bar, .print-toolbar, .no-print {
+      display: none !important;
+    }
+    .container {
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    .view-section {
+      display: none !important;
+    }
+    .view-section.active {
+      display: block !important;
+    }
+    .worksheet-sheet {
+      border: 2px solid #000;
+      box-shadow: none;
+      padding: 14px 18px;
+      margin: 0;
+      page-break-inside: avoid;
+    }
+    .offline-card {
+      box-shadow: none;
+      page-break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar no-print">
+    <div class="brand">
+      <span class="brand-badge">YCPS · P5 NET 2050</span>
+      <h1>Yaumati: Past, Present &amp; Future (5-Lesson Unit)</h1>
+    </div>
+    <nav class="nav-tabs" aria-label="Unit Sections">
+      <button class="nav-btn active" onclick="switchView('lesson1', this)">L1: Past</button>
+      <button class="nav-btn" onclick="switchView('lesson2', this)">L2: Then &amp; Now</button>
+      <button class="nav-btn" onclick="switchView('lesson3', this)">L3: Caring Community</button>
+      <button class="nav-btn" onclick="switchView('lesson4', this)">L4: 2050 Blueprint</button>
+      <button class="nav-btn" onclick="switchView('lesson5', this)">L5: 2050 Showcase</button>
+      <button class="nav-btn ws-tab" onclick="switchView('ws1', this)">WS 1</button>
+      <button class="nav-btn ws-tab" onclick="switchView('ws2', this)">WS 2</button>
+      <button class="nav-btn ws-tab" onclick="switchView('ws3', this)">WS 3</button>
+      <button class="nav-btn ws-tab" onclick="switchView('ws4', this)">WS 4</button>
+      <button class="nav-btn ws-tab" onclick="switchView('ws5', this)">WS 5</button>
+      <button class="nav-btn" onclick="switchView('teacher', this)">Offline Cards &amp; Rubric</button>
+    </nav>
+  </header>
+
+  <!-- Classroom Utility Strip -->
+  <div class="utility-bar no-print">
+    <!-- Class Points -->
+    <div class="points-strip">
+      <span class="strip-label">Class Points:</span>
+      <div class="class-pill">5A <span id="pts-5A">0</span> <button onclick="changePts('5A',1)">+</button><button class="minus" onclick="changePts('5A',-1)">-</button></div>
+      <div class="class-pill">5B <span id="pts-5B">0</span> <button onclick="changePts('5B',1)">+</button><button class="minus" onclick="changePts('5B',-1)">-</button></div>
+      <div class="class-pill">5C <span id="pts-5C">0</span> <button onclick="changePts('5C',1)">+</button><button class="minus" onclick="changePts('5C',-1)">-</button></div>
+      <div class="class-pill">5D <span id="pts-5D">0</span> <button onclick="changePts('5D',1)">+</button><button class="minus" onclick="changePts('5D',-1)">-</button></div>
+      <div class="class-pill">5E <span id="pts-5E">0</span> <button onclick="changePts('5E',1)">+</button><button class="minus" onclick="changePts('5E',-1)">-</button></div>
+    </div>
+
+    <!-- Active Mode Filter -->
+    <div class="mode-switcher">
+      <span class="strip-label">Mode:</span>
+      <button class="mode-btn active" data-mode="all" onclick="setMode('all', this)">All Modes</button>
+      <button class="mode-btn" data-mode="solo" onclick="setMode('solo', this)">[SOLO]</button>
+      <button class="mode-btn" data-mode="pair" onclick="setMode('pair', this)">[PAIR: A &amp; B]</button>
+      <button class="mode-btn" data-mode="group" onclick="setMode('group', this)">[GROUP: A–E]</button>
+    </div>
+
+    <!-- Activity Timer -->
+    <div class="timer-box">
+      <span class="timer-display" id="timer-display">05:00</span>
+      <button class="timer-btn" onclick="setTimer(30)">30s</button>
+      <button class="timer-btn" onclick="setTimer(180)">3m</button>
+      <button class="timer-btn" onclick="setTimer(300)">5m</button>
+      <button class="timer-btn" onclick="setTimer(600)">10m</button>
+      <button class="timer-btn" onclick="setTimer(720)">12m</button>
+      <button class="timer-btn" id="timer-toggle" onclick="toggleTimer()">Start</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- LESSON 1 SLIDE DECK -->
+    <section id="view-lesson1" class="view-section active">
+      <div class="slide-controls">
+        <div class="slide-nav-group">
+          <button class="slide-arrow" id="l1-prev" onclick="moveSlide('l1', -1)">← Prev</button>
+          <span class="slide-counter" id="l1-counter">Slide 1 of 11</span>
+          <button class="slide-arrow" id="l1-next" onclick="moveSlide('l1', 1)">Next →</button>
+        </div>
+        <span style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">Lesson 1: Roots of Our Neighbourhood · Use ← / → keys</span>
+      </div>
+      <div id="l1-stage" class="slide-stage"></div>
+      <div id="l1-thumbs" class="thumb-strip"></div>
+    </section>
+
+    <!-- LESSON 2 SLIDE DECK -->
+    <section id="view-lesson2" class="view-section">
+      <div class="slide-controls">
+        <div class="slide-nav-group">
+          <button class="slide-arrow" id="l2-prev" onclick="moveSlide('l2', -1)">← Prev</button>
+          <span class="slide-counter" id="l2-counter">Slide 1 of 11</span>
+          <button class="slide-arrow" id="l2-next" onclick="moveSlide('l2', 1)">Next →</button>
+        </div>
+        <span style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">Lesson 2: Yaumati Then &amp; Now (1960 vs. 2026)</span>
+      </div>
+      <div id="l2-stage" class="slide-stage"></div>
+      <div id="l2-thumbs" class="thumb-strip"></div>
+    </section>
+
+    <!-- LESSON 3 SLIDE DECK -->
+    <section id="view-lesson3" class="view-section">
+      <div class="slide-controls">
+        <div class="slide-nav-group">
+          <button class="slide-arrow" id="l3-prev" onclick="moveSlide('l3', -1)">← Prev</button>
+          <span class="slide-counter" id="l3-counter">Slide 1 of 10</span>
+          <button class="slide-arrow" id="l3-next" onclick="moveSlide('l3', 1)">Next →</button>
+        </div>
+        <span style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">Lesson 3: Caring for Our Neighbours (Community Empathy)</span>
+      </div>
+      <div id="l3-stage" class="slide-stage"></div>
+      <div id="l3-thumbs" class="thumb-strip"></div>
+    </section>
+
+    <!-- LESSON 4 SLIDE DECK -->
+    <section id="view-lesson4" class="view-section">
+      <div class="slide-controls">
+        <div class="slide-nav-group">
+          <button class="slide-arrow" id="l4-prev" onclick="moveSlide('l4', -1)">← Prev</button>
+          <span class="slide-counter" id="l4-counter">Slide 1 of 10</span>
+          <button class="slide-arrow" id="l4-next" onclick="moveSlide('l4', 1)">Next →</button>
+        </div>
+        <span style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">Lesson 4: Yaumati 2050 Blueprint (Eco &amp; Inclusive Design)</span>
+      </div>
+      <div id="l4-stage" class="slide-stage"></div>
+      <div id="l4-thumbs" class="thumb-strip"></div>
+    </section>
+
+    <!-- LESSON 5 SLIDE DECK -->
+    <section id="view-lesson5" class="view-section">
+      <div class="slide-controls">
+        <div class="slide-nav-group">
+          <button class="slide-arrow" id="l5-prev" onclick="moveSlide('l5', -1)">← Prev</button>
+          <span class="slide-counter" id="l5-counter">Slide 1 of 9</span>
+          <button class="slide-arrow" id="l5-next" onclick="moveSlide('l5', 1)">Next →</button>
+        </div>
+        <span style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">Lesson 5: 2050 Showcase, Gallery Walk &amp; Peer Feedback</span>
+      </div>
+      <div id="l5-stage" class="slide-stage"></div>
+      <div id="l5-thumbs" class="thumb-strip"></div>
+    </section>
+
+    <!-- WORKSHEET 1 -->
+    <section id="view-ws1" class="view-section">
+      <div class="print-toolbar no-print">
+        <span><strong>Worksheet 1:</strong> Lesson 1 — Yaumati in the Past (A4 Portrait)</span>
+        <button class="print-btn" onclick="window.print()">Print Worksheet 1</button>
+      </div>
+      <div class="worksheet-sheet">
+        <div class="ws-header">
+          <div class="ws-school">Yaumati Catholic Primary School · Primary 5 NET Worksheet (Lesson 1 of 5)</div>
+          <div class="ws-title">Roots of Our Neighbourhood: Yaumati in the Past</div>
+          <div class="ws-meta-box">
+            <strong>Mode:</strong> [ &nbsp; ] Individual &nbsp;&nbsp;&nbsp; [ &nbsp; ] Pair (A &amp; B) &nbsp;&nbsp;&nbsp; [ &nbsp; ] Group (A–E)<br>
+            <strong>A:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>B:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>C:</strong> _______________________ ( &nbsp;&nbsp; )<br>
+            <strong>D:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>E:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>Class:</strong> 5____ &nbsp;&nbsp; <strong>Date:</strong> ______________
+          </div>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">1. SPARK — 3 Places on My Way to School</div>
+          <div class="sketch-grid">
+            <div class="sketch-box">Place 1:</div>
+            <div class="sketch-box">Place 2:</div>
+            <div class="sketch-box">Place 3:</div>
+          </div>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">2. DISCOVER — Famous Places &amp; Life in Old Yaumati</div>
+          <p style="font-size:0.9rem; margin-bottom:5px;"><strong>Part A: Fill in the missing letters</strong></p>
+          <div style="font-size:0.93rem; line-height:1.85; margin-bottom:8px;">
+            1. <code>T _ m _ l e</code> — Tin Hau ______________________ <em>(where fishermen prayed for safe weather)</em><br>
+            2. <code>T _ p h _ _ n &nbsp; S _ _ l t _ r</code> — <em>(where boat families lived on wooden junks)</em><br>
+            3. <code>F _ _ i t &nbsp; M _ _ k _ t</code> — <em>(historic brick wholesale market built in 1913)</em><br>
+            4. <code>S _ _ p h _ _ s _ s</code> — <em>(traditional Tong Lau buildings with shops downstairs)</em>
+          </div>
+          <p style="font-size:0.9rem; margin-bottom:5px;"><strong>Part B: Circle True or False</strong></p>
+          <div style="font-size:0.93rem; line-height:1.75;">
+            1. In the past, many families in Yaumati lived and worked on wooden boats. &nbsp;&nbsp; <strong>True &nbsp;/&nbsp; False</strong><br>
+            2. Old Yaumati had an MTR station and tall glass skyscrapers everywhere. &nbsp;&nbsp; <strong>True &nbsp;/&nbsp; False</strong><br>
+            3. People used to buy jade and fresh fruit in traditional street markets. &nbsp;&nbsp; <strong>True &nbsp;/&nbsp; False</strong>
+          </div>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">3. WORD BANK (Tick [✓] at least 3 words you use below!)</div>
+          <div class="ws-wb-grid">
+            <div class="ws-wb-col">
+              <h5>Historical Places</h5>
+              <div style="font-size:0.86rem; line-height:1.65;">
+                [ &nbsp; ] typhoon shelter<br>[ &nbsp; ] shophouses<br>[ &nbsp; ] fruit market &nbsp; [ &nbsp; ] temple
+              </div>
+            </div>
+            <div class="ws-wb-col">
+              <h5>Past Actions</h5>
+              <div style="font-size:0.86rem; line-height:1.65;">
+                [ &nbsp; ] lived &nbsp; [ &nbsp; ] fished<br>[ &nbsp; ] traded<br>[ &nbsp; ] used to
+              </div>
+            </div>
+            <div class="ws-wb-col">
+              <h5>Describing &amp; Values</h5>
+              <div style="font-size:0.86rem; line-height:1.65;">
+                [ &nbsp; ] traditional &nbsp; [ &nbsp; ] crowded<br>[ &nbsp; ] hard-working<br>[ &nbsp; ] grateful &nbsp; [ &nbsp; ] heritage
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">4. BIG CHALLENGE — Life in Old Yaumati</div>
+          <p style="font-size:0.88rem; margin-bottom:6px;">
+            [ &nbsp; ] <strong>Option 1 (Guided):</strong> Fill in the blanks. &nbsp;&nbsp;
+            [ &nbsp; ] <strong>Option 2 (Challenge):</strong> Write 3–4 original sentences.
+          </p>
+          <div class="writing-line">In the past, Yaumati had ____________________________ and ____________________________.</div>
+          <div class="writing-line">Many people used to ________________________________________________________________.</div>
+          <div class="writing-line">Life in old Yaumati was ____________________________, and people worked very hard.</div>
+          <div class="writing-line">Today, I feel ____________________________ for our neighbourhood's history because</div>
+          <div class="writing-line">____________________________________________________________________________________.</div>
+          <p style="margin-top:8px; font-weight:700; font-size:0.9rem;">
+            Star Check: &nbsp;&nbsp; [ &nbsp; ] 5 Stars (3+ Word Bank words) &nbsp;&nbsp; [ &nbsp; ] 4 Stars (1–2 words) &nbsp;&nbsp; [ &nbsp; ] 3 Stars (Guided)
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSHEET 2 -->
+    <section id="view-ws2" class="view-section">
+      <div class="print-toolbar no-print">
+        <span><strong>Worksheet 2:</strong> Lesson 2 — Yaumati Then &amp; Now (A4 Portrait)</span>
+        <button class="print-btn" onclick="window.print()">Print Worksheet 2</button>
+      </div>
+      <div class="worksheet-sheet">
+        <div class="ws-header">
+          <div class="ws-school">Yaumati Catholic Primary School · Primary 5 NET Worksheet (Lesson 2 of 5)</div>
+          <div class="ws-title">Yaumati Then &amp; Now: 1960 vs. 2026</div>
+          <div class="ws-meta-box">
+            <strong>Mode:</strong> [ &nbsp; ] Individual &nbsp;&nbsp;&nbsp; [ &nbsp; ] Pair (A &amp; B) &nbsp;&nbsp;&nbsp; [ &nbsp; ] Group (A–E)<br>
+            <strong>A:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>B:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>C:</strong> _______________________ ( &nbsp;&nbsp; )<br>
+            <strong>D:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>E:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>Class:</strong> 5____ &nbsp;&nbsp; <strong>Date:</strong> ______________
+          </div>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">1. SPARK — 2 Stars &amp; 1 Problem in Yaumati Today</div>
+          <div class="writing-line"><strong>Star 1 (Great feature today):</strong></div>
+          <div class="writing-line"><strong>Star 2 (Great feature today):</strong></div>
+          <div class="writing-line"><strong>1 Street Problem to Fix:</strong></div>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">2. DISCOVER — Comparing Past &amp; Present + Street Fairness Check</div>
+          <table class="ws-table">
+            <thead>
+              <tr>
+                <th style="width:18%;">Topic</th>
+                <th style="width:41%;">In the Past (There was / There were...)</th>
+                <th style="width:41%;">Today (Now, there is / there are...)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Transport</strong></td>
+                <td>People travelled by ________________________.</td>
+                <td>People travel by ___________________________.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Buildings</strong></td>
+                <td>There were low ___________________________.</td>
+                <td>There are tall _____________________________.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Streets</strong></td>
+                <td>Streets were ______________________________.</td>
+                <td>Streets are ________________________________.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="font-size:0.9rem; margin:6px 0 4px;"><strong>Part B — Street Fairness Audit:</strong></p>
+          <div style="font-size:0.9rem; line-height:1.75;">
+            1. Cardboard boxes blocking a narrow pavement outside a shop: &nbsp; [ &nbsp; ] Fair &amp; Safe &nbsp;&nbsp; [ &nbsp; ] Needs Improvement<br>
+            2. Shaded benches and trees near Temple Square for elderly neighbours: &nbsp; [ &nbsp; ] Fair &amp; Safe &nbsp;&nbsp; [ &nbsp; ] Needs Improvement<br>
+            3. Steep footbridge stairs with no ramp or elevator: &nbsp; [ &nbsp; ] Fair &amp; Safe &nbsp;&nbsp; [ &nbsp; ] Needs Improvement
+          </div>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">3. WORD BANK (Tick [✓] at least 3 words you use below!)</div>
+          <div class="ws-wb-grid">
+            <div class="ws-wb-col">
+              <h5>Then vs. Now</h5>
+              <div style="font-size:0.86rem; line-height:1.65;">
+                [ &nbsp; ] in the past &nbsp; [ &nbsp; ] now<br>[ &nbsp; ] modern &nbsp; [ &nbsp; ] convenient<br>[ &nbsp; ] MTR station
+              </div>
+            </div>
+            <div class="ws-wb-col">
+              <h5>Street Problems</h5>
+              <div style="font-size:0.86rem; line-height:1.65;">
+                [ &nbsp; ] heavy traffic<br>[ &nbsp; ] narrow pavement<br>[ &nbsp; ] noisy &nbsp; [ &nbsp; ] steep stairs
+              </div>
+            </div>
+            <div class="ws-wb-col">
+              <h5>People &amp; Values</h5>
+              <div style="font-size:0.86rem; line-height:1.65;">
+                [ &nbsp; ] elderly neighbours<br>[ &nbsp; ] safe &nbsp; [ &nbsp; ] fair<br>[ &nbsp; ] accessible &nbsp; [ &nbsp; ] improve
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">4. BIG CHALLENGE — Compare &amp; Critique Our Neighbourhood</div>
+          <div class="writing-line">In the past, Yaumati had ____________________________, but now there is/are ______________.</div>
+          <div class="writing-line">Today, our neighbourhood is more ____________________________ than before.</div>
+          <div class="writing-line">However, one problem in Yaumati today is ____________________________________________.</div>
+          <div class="writing-line">This makes life difficult for ____________________________, so we should improve it.</div>
+          <p style="margin-top:8px; font-weight:700; font-size:0.9rem;">
+            Star Check: &nbsp;&nbsp; [ &nbsp; ] 5 Stars &nbsp;&nbsp; [ &nbsp; ] 4 Stars &nbsp;&nbsp; [ &nbsp; ] 3 Stars
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSHEET 3 -->
+    <section id="view-ws3" class="view-section">
+      <div class="print-toolbar no-print">
+        <span><strong>Worksheet 3:</strong> Lesson 3 — Caring for Our Neighbours (A4 Portrait)</span>
+        <button class="print-btn" onclick="window.print()">Print Worksheet 3</button>
+      </div>
+      <div class="worksheet-sheet">
+        <div class="ws-header">
+          <div class="ws-school">Yaumati Catholic Primary School · Primary 5 NET Worksheet (Lesson 3 of 5)</div>
+          <div class="ws-title">Caring for Our Neighbours: Community Voices &amp; Action</div>
+          <div class="ws-meta-box">
+            <strong>Mode:</strong> [ &nbsp; ] Individual &nbsp;&nbsp;&nbsp; [ &nbsp; ] Pair (A &amp; B) &nbsp;&nbsp;&nbsp; [ &nbsp; ] Group (A–E)<br>
+            <strong>A:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>B:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>C:</strong> _______________________ ( &nbsp;&nbsp; )<br>
+            <strong>D:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>E:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>Class:</strong> 5____ &nbsp;&nbsp; <strong>Date:</strong> ______________
+          </div>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">1. SPARK — Who Needs a Helping Hand in Yaumati?</div>
+          <p style="font-size:0.9rem; margin-bottom:4px;">List <strong>3 groups of neighbours</strong> in Yaumati who need safe, caring streets:</p>
+          <p style="font-size:0.93rem;">
+            <strong>1.</strong> ________________________ &nbsp;&nbsp;&nbsp;
+            <strong>2.</strong> ________________________ &nbsp;&nbsp;&nbsp;
+            <strong>3.</strong> ________________________
+          </p>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">2. DISCOVER — Matching Community Voices to Caring Solutions</div>
+          <table class="ws-table">
+            <thead>
+              <tr>
+                <th style="width:24%;">Neighbour Voice</th>
+                <th style="width:38%;">Daily Problem in Yaumati</th>
+                <th style="width:38%;">What We Should Do (should / can)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Grandma Chan (82)</strong><br><em>Uses a walking frame</em></td>
+                <td>The pavement is narrow and blocked by boxes.</td>
+                <td>Shopkeepers should _____________________.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Uncle Lee (60)</strong><br><em>Fruit Market worker</em></td>
+                <td>Summer afternoons are very hot with little shade.</td>
+                <td>The community can _____________________.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Mei-Ling (10)</strong><br><em>P5 student at YCPS</em></td>
+                <td>Cars drive fast near the school crossing.</td>
+                <td>Drivers should _________________________.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">3. WORD BANK (Tick [✓] at least 3 words you use below!)</div>
+          <div class="ws-wb-grid">
+            <div class="ws-wb-col">
+              <h5>Neighbours</h5>
+              <div style="font-size:0.86rem; line-height:1.65;">
+                [ &nbsp; ] elderly residents<br>[ &nbsp; ] wheelchair users<br>[ &nbsp; ] shopkeepers &nbsp; [ &nbsp; ] students
+              </div>
+            </div>
+            <div class="ws-wb-col">
+              <h5>Action Verbs</h5>
+              <div style="font-size:0.86rem; line-height:1.65;">
+                [ &nbsp; ] should keep clear<br>[ &nbsp; ] should slow down<br>[ &nbsp; ] can plant &nbsp; [ &nbsp; ] can share
+              </div>
+            </div>
+            <div class="ws-wb-col">
+              <h5>Values &amp; Results</h5>
+              <div style="font-size:0.86rem; line-height:1.65;">
+                [ &nbsp; ] empathy &nbsp; [ &nbsp; ] kindness<br>[ &nbsp; ] shaded &nbsp; [ &nbsp; ] safe<br>[ &nbsp; ] welcoming &nbsp; [ &nbsp; ] respect
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">4. BIG CHALLENGE — Our Community Care Pledge</div>
+          <p style="font-size:0.88rem; margin-bottom:6px;">
+            [ &nbsp; ] <strong>Option 1 (Guided):</strong> Complete the pledge. &nbsp;&nbsp;
+            [ &nbsp; ] <strong>Option 2 (Challenge):</strong> Write a 4-sentence Community Care Action Plan.
+          </p>
+          <div class="writing-line">In Yaumati, we must care for ____________________________ and ____________________________.</div>
+          <div class="writing-line">Right now, they face a problem because __________________________________________________.</div>
+          <div class="writing-line">To show empathy and respect, we should ________________________________________________.</div>
+          <div class="writing-line">If everyone works together, Yaumati will become a __________________________________ home.</div>
+          <p style="margin-top:8px; font-weight:700; font-size:0.9rem;">
+            Star Check: &nbsp;&nbsp; [ &nbsp; ] 5 Stars &nbsp;&nbsp; [ &nbsp; ] 4 Stars &nbsp;&nbsp; [ &nbsp; ] 3 Stars
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSHEET 4 -->
+    <section id="view-ws4" class="view-section">
+      <div class="print-toolbar no-print">
+        <span><strong>Worksheet 4:</strong> Lesson 4 — Yaumati 2050 Blueprint (A3 Landscape / Spacious Print)</span>
+        <button class="print-btn" onclick="window.print()">Print Worksheet 4</button>
+      </div>
+      <div class="worksheet-sheet">
+        <div class="ws-header">
+          <div class="ws-school">Yaumati Catholic Primary School · Primary 5 NET Design Studio (Lesson 4 of 5)</div>
+          <div class="ws-title">Yaumati 2050 Blueprint: Designing Our Future Neighbourhood</div>
+          <div class="ws-meta-box">
+            <strong>Mode:</strong> [ &nbsp; ] Individual &nbsp;&nbsp;&nbsp; [ &nbsp; ] Pair (A &amp; B) &nbsp;&nbsp;&nbsp; [ &nbsp; ] Group (A–E)<br>
+            <strong>A:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>B:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>C:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>D:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>E:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>Class:</strong> 5____ &nbsp;&nbsp; <strong>Date:</strong> ______________
+          </div>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">1. SPARK — 3 Futuristic Wishes for Yaumati in 2050</div>
+          <p style="font-size:0.92rem;">
+            <strong>1.</strong> _______________________________ &nbsp;&nbsp;&nbsp;
+            <strong>2.</strong> _______________________________ &nbsp;&nbsp;&nbsp;
+            <strong>3.</strong> _______________________________
+          </p>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">2. DISCOVER — Our 2050 Yaumati Blueprint (First Conditional)</div>
+          <p style="font-size:0.9rem; margin-bottom:4px;">
+            <strong>Target Spot:</strong> &nbsp;
+            [ &nbsp; ] Temple Street &nbsp;&nbsp;
+            [ &nbsp; ] Fruit Market &nbsp;&nbsp;
+            [ &nbsp; ] Outside Our School &nbsp;&nbsp;
+            [ &nbsp; ] Yau Ma Tei Park
+          </p>
+          <div class="blueprint-split">
+            <div class="blueprint-canvas">
+              Draw &amp; Label Your 2050 Design Here (Include Eco, Caring &amp; Heritage features):
+            </div>
+            <div>
+              <div style="margin-bottom:9px;">
+                <strong>1. Green / Eco Upgrade:</strong>
+                <div class="writing-line">If we add ____________________________________,</div>
+                <div class="writing-line">then _________________________________________.</div>
+              </div>
+              <div style="margin-bottom:9px;">
+                <strong>2. Caring / Inclusive Upgrade:</strong>
+                <div class="writing-line">If we build __________________________________,</div>
+                <div class="writing-line">then _________________________________________.</div>
+              </div>
+              <div>
+                <strong>3. Heritage / Culture Upgrade:</strong>
+                <div class="writing-line">If we create _________________________________,</div>
+                <div class="writing-line">then _________________________________________.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">3. WORD BANK (Tick [✓] at least 3 words you use in Lesson 4 &amp; 5!)</div>
+          <div class="ws-wb-grid">
+            <div class="ws-wb-col">
+              <h5>2050 Tech &amp; Eco</h5>
+              <div style="font-size:0.85rem; line-height:1.6;">
+                [ &nbsp; ] rooftop garden &nbsp; [ &nbsp; ] solar lights<br>
+                [ &nbsp; ] vertical forest &nbsp; [ &nbsp; ] pedestrian zone
+              </div>
+            </div>
+            <div class="ws-wb-col">
+              <h5>Caring &amp; Heritage</h5>
+              <div style="font-size:0.85rem; line-height:1.6;">
+                [ &nbsp; ] street elevator &nbsp; [ &nbsp; ] wide ramp<br>
+                [ &nbsp; ] heritage museum &nbsp; [ &nbsp; ] community hub
+              </div>
+            </div>
+            <div class="ws-wb-col">
+              <h5>Future Modals &amp; Values</h5>
+              <div style="font-size:0.85rem; line-height:1.6;">
+                [ &nbsp; ] will &nbsp; [ &nbsp; ] could &nbsp; [ &nbsp; ] might<br>
+                [ &nbsp; ] eco-friendly &nbsp; [ &nbsp; ] inclusive &nbsp; [ &nbsp; ] proud
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">4. BIG CHALLENGE — Draft Your 2050 Pitch Script</div>
+          <div class="writing-line">In the year 2050, Yaumati will be more ________________________ and ________________________.</div>
+          <div class="writing-line">Near ____________________________, we will build __________________________________________.</div>
+          <div class="writing-line">This could help ____________________________ because ______________________________________.</div>
+          <div class="writing-line">We will also protect ____________________________ so everyone remembers Yaumati's heritage.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSHEET 5 -->
+    <section id="view-ws5" class="view-section">
+      <div class="print-toolbar no-print">
+        <span><strong>Worksheet 5:</strong> Lesson 5 — 2050 Showcase, Gallery Walk &amp; Reflection (A4 Portrait)</span>
+        <button class="print-btn" onclick="window.print()">Print Worksheet 5</button>
+      </div>
+      <div class="worksheet-sheet">
+        <div class="ws-header">
+          <div class="ws-school">Yaumati Catholic Primary School · Primary 5 NET Showcase (Lesson 5 of 5)</div>
+          <div class="ws-title">Yaumati 2050 Showcase: Live Pitch, Peer Feedback &amp; Reflection</div>
+          <div class="ws-meta-box">
+            <strong>Mode:</strong> [ &nbsp; ] Individual &nbsp;&nbsp;&nbsp; [ &nbsp; ] Pair (A &amp; B) &nbsp;&nbsp;&nbsp; [ &nbsp; ] Group (A–E)<br>
+            <strong>A:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>B:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>C:</strong> _______________________ ( &nbsp;&nbsp; )<br>
+            <strong>D:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>E:</strong> _______________________ ( &nbsp;&nbsp; ) &nbsp;&nbsp;
+            <strong>Class:</strong> 5____ &nbsp;&nbsp; <strong>Date:</strong> ______________
+          </div>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">1. SPARK — 60-Second Presenter Checklist</div>
+          <div style="font-size:0.92rem; line-height:1.8;">
+            [ &nbsp; ] <strong>Tablets flat</strong> on the desk during speaking &nbsp;&nbsp;&nbsp;
+            [ &nbsp; ] <strong>Clear, loud voice</strong> &amp; eye contact &nbsp;&nbsp;&nbsp;
+            [ &nbsp; ] <strong>Point to our 2050 Blueprint</strong>
+          </div>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">2. DISCOVER — Gallery Walk &amp; Structured Peer Feedback</div>
+          <p style="font-size:0.9rem; margin-bottom:6px;">Listen to <strong>2 other presentations</strong> and write constructive peer feedback:</p>
+          <div style="border:1.5px solid #334155; padding:10px 12px; margin-bottom:10px; background:#f8fafc;">
+            <strong>Feedback 1 (Presenter / Group ____):</strong>
+            <div class="writing-line">We like ________________________'s idea to build ____________________________________</div>
+            <div class="writing-line">because it will help ________________________________________________________________.</div>
+          </div>
+          <div style="border:1.5px solid #334155; padding:10px 12px; background:#f8fafc;">
+            <strong>Feedback 2 (Presenter / Group ____):</strong>
+            <div class="writing-line">We like ________________________'s idea to build ____________________________________</div>
+            <div class="writing-line">because it will help ________________________________________________________________.</div>
+          </div>
+        </div>
+
+        <div class="ws-section">
+          <div class="ws-section-title">3. BIG CHALLENGE — My 5-Lesson Unit Reflection</div>
+          <div class="writing-line">1. One thing I learned about Old Yaumati is ____________________________________________.</div>
+          <div class="writing-line">2. One way we can care for our neighbours today is ______________________________________.</div>
+          <div class="writing-line">3. My favourite Yaumati 2050 idea in our class is ________________________________________.</div>
+          <p style="margin-top:10px; font-weight:700; font-size:0.92rem;">
+            Final Unit Star Rating: &nbsp;&nbsp; [ &nbsp; ] 5 Stars (Superstar Citizen!) &nbsp;&nbsp; [ &nbsp; ] 4 Stars &nbsp;&nbsp; [ &nbsp; ] 3 Stars
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEACHER OFFLINE CARDS & RUBRIC -->
+    <section id="view-teacher" class="view-section">
+      <div class="print-toolbar no-print">
+        <span><strong>Teacher Pack:</strong> 5 Laminated Offline Visual Cards (for Zero-Tablet Pairs) &amp; EDB Assessment Rubric</span>
+        <button class="print-btn" onclick="window.print()">Print Offline Pack &amp; Rubric</button>
+      </div>
+
+      <h2 style="color:var(--cyan); margin-bottom:12px;">Laminated Offline Visual Cards (Keep 3 Sets at Teacher Desk)</h2>
+      <div class="offline-cards-grid">
+        <!-- Offline Card 1 -->
+        <div class="offline-card">
+          <div class="offline-card-head">Offline Card 1 — Lesson 1: Old Yaumati Landmarks</div>
+          <div class="offline-card-body">
+            <svg class="svg-scene" viewBox="0 0 320 135">
+              <defs>
+                <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
+              </defs>
+              <rect width="320" height="135" fill="url(#sky1)"/>
+              <rect x="0" y="92" width="155" height="43" fill="#0284c7" opacity="0.75"/>
+              <path d="M22,92 L128,92 L112,112 L38,112 Z" fill="#d97706"/>
+              <polygon points="55,89 55,32 96,80" fill="#fbbf24"/>
+              <polygon points="102,89 102,44 132,82" fill="#f59e0b"/>
+              <text x="14" y="20" font-size="11" font-weight="bold" fill="#67e8f9">1950s Typhoon Shelter</text>
+              <rect x="172" y="58" width="132" height="77" fill="#991b1b"/>
+              <path d="M160,58 Q238,24 316,58 Z" fill="#10b981"/>
+              <rect x="223" y="88" width="30" height="47" fill="#fbbf24"/>
+              <text x="182" y="20" font-size="11" font-weight="bold" fill="#34d399">Tin Hau Temple (1876)</text>
+            </svg>
+            <ul style="padding-left:18px; font-size:0.88rem; line-height:1.55;">
+              <li><strong>Tin Hau Temple:</strong> Fishermen prayed here for calm seas.</li>
+              <li><strong>Typhoon Shelter:</strong> Boat families lived on wooden junks.</li>
+              <li><strong>Fruit Market (1913):</strong> Historic red-brick wholesale market.</li>
+              <li><strong>Shophouses (Tong Lau):</strong> Shops downstairs, homes upstairs.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Offline Card 2 -->
+        <div class="offline-card">
+          <div class="offline-card-head">Offline Card 2 — Lesson 2: Yaumati Then vs. Now</div>
+          <div class="offline-card-body">
+            <svg class="svg-scene" viewBox="0 0 320 135">
+              <rect x="0" y="0" width="158" height="135" fill="#1e293b"/>
+              <rect x="16" y="58" width="54" height="77" fill="#d97706"/>
+              <rect x="82" y="68" width="58" height="67" fill="#b45309"/>
+              <text x="14" y="22" font-size="11" font-weight="bold" fill="#fbbf24">1960: Low Shophouses</text>
+              <rect x="162" y="0" width="158" height="135" fill="#0f172a"/>
+              <rect x="178" y="26" width="40" height="109" fill="#0284c7"/>
+              <rect x="228" y="16" width="46" height="119" fill="#0d9488"/>
+              <circle cx="295" cy="98" r="15" fill="#ef4444"/>
+              <text x="284" y="102" font-size="10" font-weight="bold" fill="#fff">MTR</text>
+              <text x="172" y="14" font-size="11" font-weight="bold" fill="#22d3ee">2026: Modern City</text>
+            </svg>
+            <ul style="padding-left:18px; font-size:0.88rem; line-height:1.55;">
+              <li><strong>Scene 1:</strong> Boxes blocking narrow sidewalk → <em>Needs Improvement</em>.</li>
+              <li><strong>Scene 2:</strong> Shaded benches at Temple Square → <em>Fair &amp; Safe</em>.</li>
+              <li><strong>Scene 3:</strong> Steep footbridge stairs without ramp → <em>Needs Improvement</em>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Offline Card 3 -->
+        <div class="offline-card">
+          <div class="offline-card-head">Offline Card 3 — Lesson 3: Community Voices</div>
+          <div class="offline-card-body">
+            <svg class="svg-scene" viewBox="0 0 320 135">
+              <rect width="320" height="135" fill="#0b132b"/>
+              <circle cx="60" cy="52" r="20" fill="#fbbf24"/>
+              <text x="24" y="92" font-size="10" font-weight="bold" fill="#fde68a">Grandma Chan (82)</text>
+              <text x="20" y="108" font-size="9" fill="#cbd5e1">Needs clear wide paths</text>
+              <circle cx="160" cy="52" r="20" fill="#34d399"/>
+              <text x="128" y="92" font-size="10" font-weight="bold" fill="#a7f3d0">Uncle Lee (60)</text>
+              <text x="120" y="108" font-size="9" fill="#cbd5e1">Needs shaded rest spots</text>
+              <circle cx="260" cy="52" r="20" fill="#22d3ee"/>
+              <text x="228" y="92" font-size="10" font-weight="bold" fill="#a5f3fc">Mei-Ling (P5)</text>
+              <text x="220" y="108" font-size="9" fill="#cbd5e1">Needs safe crossings</text>
+            </svg>
+            <ul style="padding-left:18px; font-size:0.88rem; line-height:1.55;">
+              <li><strong>Empathy Check:</strong> Ask <em>"Who is left out or unsafe here?"</em></li>
+              <li><strong>Language Frame:</strong> <em>"Shopkeepers/Drivers should... so that..."</em></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Offline Card 4 -->
+        <div class="offline-card">
+          <div class="offline-card-head">Offline Card 4 — Lesson 4: Yaumati 2050 Tech</div>
+          <div class="offline-card-body">
+            <svg class="svg-scene" viewBox="0 0 320 135">
+              <rect width="320" height="135" fill="#061224"/>
+              <rect x="24" y="55" width="76" height="80" fill="#1e293b" stroke="#22d3ee" stroke-width="1.5"/>
+              <ellipse cx="62" cy="48" rx="44" ry="14" fill="#10b981"/>
+              <text x="22" y="22" font-size="10" font-weight="bold" fill="#34d399">Rooftop Garden</text>
+              <rect x="155" y="45" width="6" height="90" fill="#64748b"/>
+              <circle cx="158" cy="38" r="13" fill="#fbbf24"/>
+              <text x="128" y="22" font-size="10" font-weight="bold" fill="#fbbf24">Solar Lights</text>
+              <path d="M214,128 L296,74 L296,128 Z" fill="#0ea5e9"/>
+              <text x="215" y="22" font-size="10" font-weight="bold" fill="#38bdf8">Elderly Lift/Ramp</text>
+            </svg>
+            <ul style="padding-left:18px; font-size:0.88rem; line-height:1.55;">
+              <li><strong>Eco:</strong> Rooftop gardens, solar lights, car-free pedestrian zones.</li>
+              <li><strong>Caring:</strong> Street elevators, wide wheelchair ramps, misting benches.</li>
+              <li><strong>Heritage:</strong> Yaumati Heritage Museum, youth art &amp; reading hub.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Offline Card 5 -->
+        <div class="offline-card">
+          <div class="offline-card-head">Offline Card 5 — Lesson 5: Showcase &amp; Feedback</div>
+          <div class="offline-card-body">
+            <svg class="svg-scene" viewBox="0 0 320 135">
+              <rect width="320" height="135" fill="#0f172a"/>
+              <polygon points="160,18 173,50 208,50 180,70 190,104 160,84 130,104 140,70 112,50 147,50" fill="#fbbf24"/>
+              <text x="92" y="124" font-size="11" font-weight="bold" fill="#22d3ee">2050 Future Citizen Showcase</text>
+            </svg>
+            <ul style="padding-left:18px; font-size:0.88rem; line-height:1.55;">
+              <li><strong>Speaking Rule:</strong> Tablets flat on desk; loud voice; point to map.</li>
+              <li><strong>Peer Feedback:</strong> <em>"We like ___'s idea to build ___ because it will help ___."</em></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <h2 style="color:var(--cyan); margin-bottom:10px;">EDB Curriculum &amp; Values Assessment Checklist (Lessons 1–5)</h2>
+      <div class="worksheet-sheet">
+        <table class="ws-table">
+          <thead>
+            <tr>
+              <th style="width:22%;">Assessment Domain</th>
+              <th style="width:26%;">Emerging (3 Stars)</th>
+              <th style="width:26%;">Developing (4 Stars)</th>
+              <th style="width:26%;">Proficient (5 Stars)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Grammar &amp; Tense Control</strong><br><em>(EDB PLECG)</em></td>
+              <td>Uses guided frames with partial accuracy in past, present, modal, or future forms.</td>
+              <td>Uses Past Simple, Present contrast, <code>should</code>, and <code>If we..., then...</code> accurately in guided tasks.</td>
+              <td>Switches naturally across past, present, first conditional, and future modals (<code>will, could, might</code>) in original writing.</td>
+            </tr>
+            <tr>
+              <td><strong>Local Vocabulary Use</strong></td>
+              <td>Uses 1–2 Word Bank terms with spelling support.</td>
+              <td>Uses 2–3 Word Bank terms accurately in context.</td>
+              <td>Integrates 3+ Word Bank terms naturally across written work and spoken pitches.</td>
+            </tr>
+            <tr>
+              <td><strong>Values &amp; Civic Empathy</strong><br><em>(EDB Values / YCPS)</em></td>
+              <td>Identifies a local landmark or street feature in Yaumati.</td>
+              <td>Connects heritage preservation or street upgrades to helping neighbours.</td>
+              <td>Articulates gratitude for local heritage and engineers inclusive solutions for elderly/vulnerable residents.</td>
+            </tr>
+            <tr>
+              <td><strong>Cooperative Mode Execution</strong></td>
+              <td>Participates in Solo, Pair, or Group tasks with teacher prompts.</td>
+              <td>Fulfills assigned Pair (<code>A/B</code>) or Group (<code>A–E</code>) role reliably.</td>
+              <td>Actively supports teammates, shares tablet/worksheet smoothly, and delivers constructive peer feedback.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+<script>
+  // Futuristic SVG Banner for Unit Horizon
+  const futuristicSkylineSVG = `
+    <svg class="hero-graphic" viewBox="0 0 900 155" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="cyberGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.35"/>
+          <stop offset="50%" stop-color="#8b5cf6" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#10b981" stop-opacity="0.35"/>
+        </linearGradient>
+        <linearGradient id="towerGlow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.95"/>
+        </linearGradient>
+      </defs>
+      <rect width="900" height="155" fill="url(#cyberGrad)"/>
+      <!-- Horizon Grid Lines -->
+      <line x1="0" y1="130" x2="900" y2="130" stroke="#22d3ee" stroke-width="2"/>
+      <line x1="0" y1="142" x2="900" y2="142" stroke="#10b981" stroke-width="1" stroke-dasharray="6 4"/>
+      <!-- Left: Preserved Heritage Tin Hau Temple & Tong Lau -->
+      <rect x="45" y="78" width="95" height="52" fill="#7f1d1d" stroke="#fbbf24" stroke-width="1.5"/>
+      <path d="M35,78 Q92,48 150,78 Z" fill="#10b981" stroke="#34d399" stroke-width="1.5"/>
+      <text x="52" y="108" font-size="11" font-weight="bold" fill="#fde68a">HERITAGE 1913</text>
+      <!-- Center: Futuristic Eco-Towers & Skybridge -->
+      <rect x="230" y="34" width="54" height="96" fill="url(#towerGlow)" stroke="#22d3ee" stroke-width="1.5"/>
+      <ellipse cx="257" cy="30" rx="34" ry="9" fill="#10b981"/>
+      <rect x="330" y="20" width="64" height="110" fill="url(#towerGlow)" stroke="#a78bfa" stroke-width="1.5"/>
+      <ellipse cx="362" cy="16" rx="40" ry="10" fill="#34d399"/>
+      <!-- Glowing Skybridge -->
+      <path d="M284,65 Q307,55 330,65" fill="none" stroke="#fbbf24" stroke-width="3"/>
+      <!-- Right: Solar Walkway & 2050 Hub -->
+      <rect x="480" y="45" width="80" height="85" fill="url(#towerGlow)" stroke="#34d399" stroke-width="1.5"/>
+      <circle cx="640" cy="52" r="22" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+      <circle cx="640" cy="52" r="10" fill="#fbbf24"/>
+      <text x="685" y="55" font-size="15" font-weight="800" fill="#ffffff">YAUMATI 2050</text>
+      <text x="685" y="76" font-size="11" font-weight="700" fill="#67e8f9">GREEN · CARING · INCLUSIVE</text>
+      <text x="685" y="96" font-size="10" fill="#a7f3d0">5-Lesson P5 NET Future Unit</text>
+    </svg>
+  `;
+
+  // Shared Slides 1-4 (Universal Classroom Routine)
+  const universalSlides = [
+    {
+      kicker: "Yaumati Catholic Primary School · Primary 5 NET",
+      title: "Yaumati: Past, Present & Future (5-Lesson Unit)",
+      time: "Unit Horizon",
+      body: `
+        ${futuristicSkylineSVG}
+        <div class="callout-box gold">
+          <strong>Big Unit Question:</strong> How did Yaumati grow from a traditional fishing &amp; market community into today's busy city—and how can we design a greener, fairer, and more caring Yaumati by <strong>2050</strong>?
+        </div>
+        <p style="font-size:0.95rem; color:#cbd5e1;">
+          <strong>L1:</strong> Old Yaumati (Past) &nbsp;→&nbsp;
+          <strong>L2:</strong> 1960 vs. 2026 (Then &amp; Now) &nbsp;→&nbsp;
+          <strong>L3:</strong> Caring for Neighbours &nbsp;→&nbsp;
+          <strong>L4:</strong> 2050 Blueprint &nbsp;→&nbsp;
+          <strong>L5:</strong> 2050 Showcase
+        </p>
+      `
+    },
+    {
+      kicker: "Classroom Setup · Step 1",
+      title: "30-Second Tablet Check & Class Points",
+      time: "1 Min",
+      body: `
+        <div class="callout-box">
+          <strong>1. Hold up your charged tablets now!</strong>
+          <ul style="padding-left:20px; margin-top:6px;">
+            <li><strong>Pair Mode (A &amp; B):</strong> 1 tablet per pair. (If a pair has 0 tablets and another has 2, swap seats now!)</li>
+            <li><strong>Group Mode (A–E):</strong> 1–2 tablets per team of 5.</li>
+            <li><strong>No Tablet?</strong> Collect a laminated <strong>Offline Visual Card</strong> from the teacher's desk.</li>
+          </ul>
+        </div>
+        <div class="callout-box jade">
+          <strong>2. How to Earn Class Points (5A – 5E):</strong>
+          <ul style="padding-left:20px; margin-top:6px;">
+            <li><strong>+1 Point:</strong> Speaking English actively, helping your partner, staying on time.</li>
+            <li><strong>+2 Points:</strong> Using 3+ Word Bank words in full sentences &amp; respectful peer feedback.</li>
+          </ul>
+        </div>
+      `
+    },
+    {
+      kicker: "Classroom Setup · Step 2",
+      title: "Universal 3-Mode Role Card",
+      time: "Always Ready",
+      body: `
+        <div class="modes-grid">
+          <div class="mode-card solo">
+            <h4>[SOLO] Individual Mode</h4>
+            <ul>
+              <li>Complete every section on your own worksheet.</li>
+              <li>Use your own tablet or look at the main screen for visuals.</li>
+            </ul>
+          </div>
+          <div class="mode-card pair">
+            <h4>[PAIR: A &amp; B] Shoulder Pairs</h4>
+            <ul>
+              <li><strong>Student A (Tech &amp; Speaker 1):</strong> Manages the 1 shared tablet, zooms into photos/maps, reads first half.</li>
+              <li><strong>Student B (Scribe &amp; Speaker 2):</strong> Writes on the shared worksheet, checks Word Bank, reads second half.</li>
+            </ul>
+          </div>
+          <div class="mode-card group">
+            <h4>[GROUP: A–E] Teams of 5</h4>
+            <ul>
+              <li><strong>A (Captain):</strong> Timekeeper &amp; Star check.</li>
+              <li><strong>B (Tech):</strong> Controls tablet &amp; photos.</li>
+              <li><strong>C (Scribe):</strong> Writes final answers.</li>
+              <li><strong>D (Designer):</strong> Sketches &amp; checks grammar.</li>
+              <li><strong>E (Spokesperson):</strong> Presents pitch.</li>
+            </ul>
+          </div>
+        </div>
+      `
+    },
+    {
+      kicker: "Success Criteria",
+      title: "Universal Star Rubric",
+      time: "Target Check",
+      body: `
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:24%;">Star Rating</th>
+              <th>What Your Work Shows</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>★★★★★ 5 Stars</strong><br><em>Superstar!</em></td>
+              <td>Completed all sections + used <strong>3 or more</strong> Word Bank words accurately in full sentences + worked cooperatively in your mode.</td>
+            </tr>
+            <tr>
+              <td><strong>★★★★ 4 Stars</strong><br><em>Great Job!</em></td>
+              <td>Completed all sections + used <strong>1–2</strong> Word Bank words in clear sentences.</td>
+            </tr>
+            <tr>
+              <td><strong>★★★ 3 Stars</strong><br><em>Good Effort!</em></td>
+              <td>Completed the main task using guided sentence frames with partner or teacher help.</td>
+            </tr>
+          </tbody>
+        </table>
+      `
+    }
+  ];
+
+  // LESSON 1 SLIDES
+  const l1Slides = [
+    ...universalSlides,
+    {
+      kicker: "Lesson 1 · Movement Warm-Up",
+      title: "Time Travel Freeze: Old Yaumati!",
+      time: "3 Mins",
+      body: `
+        <div class="callout-box gold">
+          <strong>Stand up beside your desk!</strong> Act out life in old Yaumati when the teacher calls each scene—then <strong>FREEZE</strong> when the bell rings!
+        </div>
+        <ol style="padding-left:24px; font-size:1.1rem; line-height:1.9;">
+          <li><em>"Rowing a wooden fishing boat in the Yau Ma Tei Typhoon Shelter!"</em></li>
+          <li><em>"Carrying heavy wooden crates of fruit at the 1913 Fruit Market!"</em></li>
+          <li><em>"Praying for calm seas and safe weather at Tin Hau Temple!"</em></li>
+          <li><em>"Freeze like a traditional 4-storey brick shophouse (Tong Lau)!"</em></li>
+        </ol>
+      `
+    },
+    {
+      kicker: "Lesson 1 · Flipped Learning Check",
+      title: "Old Yaumati Photo Quiz",
+      time: "4 Mins",
+      body: `
+        <div class="callout-box">
+          <strong>Quick Question:</strong> Which famous Yaumati landmark was built in <strong>1913</strong> with red-brick walls to sell fresh fruit from around the world?
+          <br><button class="reveal-btn" onclick="toggleReveal(this)">Show Answer</button>
+          <div class="answer-text">Answer: The Yau Ma Tei Wholesale Fruit Market!</div>
+        </div>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Hold up 1, 2, or 3 fingers to vote for the correct photo on screen.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B]</h4><p><strong>A</strong> opens the Google Classroom photo on the tablet; <strong>B</strong> explains one visual clue.</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E]</h4><p><strong>B</strong> shows the photo; <strong>A–E</strong> vote together and <strong>E</strong> announces why it is historic.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 1 · SPARK",
+      title: "3 Places on My Way to School",
+      time: "5 Mins",
+      body: `
+        <p style="margin-bottom:10px;">Think about your walk to <strong>Yaumati Catholic Primary School</strong>. Write down or sketch <strong>3 places</strong> you pass every morning.</p>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Write or draw 3 local places in the SPARK boxes on Worksheet 1.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B] · Rally Robin</h4><p><strong>A</strong> names Place 1 &amp; 3 (checks map on tablet for English names); <strong>B</strong> names Place 2 and writes/draws all 3.</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E] · Roundtable</h4><p><strong>A, B, C, D</strong> each name 1 place around the table; <strong>E</strong> picks the top 3 for <strong>C</strong> to record.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 1 · DISCOVER (Part A)",
+      title: "Famous Places in Old Yaumati",
+      time: "7 Mins",
+      body: `
+        <div class="cloze-grid">
+          <div class="cloze-item">
+            <div class="cloze-word">1. T _ m _ l e</div>
+            <p style="font-size:0.86rem;">Tin Hau ______ (fishermen prayed here)</p>
+            <button class="reveal-btn" onclick="toggleReveal(this)">Reveal</button>
+            <div class="answer-text">Temple</div>
+          </div>
+          <div class="cloze-item">
+            <div class="cloze-word">2. T _ p h _ _ n &nbsp; S _ _ l t _ r</div>
+            <p style="font-size:0.86rem;">Where boat families lived on wooden junks</p>
+            <button class="reveal-btn" onclick="toggleReveal(this)">Reveal</button>
+            <div class="answer-text">Typhoon Shelter</div>
+          </div>
+          <div class="cloze-item">
+            <div class="cloze-word">3. F _ _ i t &nbsp; M _ _ k _ t</div>
+            <p style="font-size:0.86rem;">Historic brick market built in 1913</p>
+            <button class="reveal-btn" onclick="toggleReveal(this)">Reveal</button>
+            <div class="answer-text">Fruit Market</div>
+          </div>
+          <div class="cloze-item">
+            <div class="cloze-word">4. S _ _ p h _ _ s _ s</div>
+            <p style="font-size:0.86rem;">Tong Lau buildings with shops downstairs</p>
+            <button class="reveal-btn" onclick="toggleReveal(this)">Reveal</button>
+            <div class="answer-text">Shophouses</div>
+          </div>
+        </div>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Fill in items 1–4 using the clues on the board.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B]</h4><p><strong>A</strong> zooms into each photo on the tablet and gives a clue; <strong>B</strong> writes the letters.</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E]</h4><p><strong>B</strong> shows photos; <strong>A</strong> reads Q1, <strong>D</strong> reads Q2, <strong>E</strong> reads Q3–4, <strong>C</strong> writes.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 1 · DISCOVER (Part B)",
+      title: "Past Simple Grammar & True/False",
+      time: "8 Mins",
+      body: `
+        <div class="callout-box jade">
+          <strong>Language Focus (Past Simple):</strong><br>
+          • <code>In the past, Yaumati <strong>had</strong> a busy typhoon shelter.</code> &nbsp;|&nbsp; <code>There <strong>were</strong> many wooden boats.</code><br>
+          • <code>People <strong>used to</strong> live and work on boats.</code>
+        </div>
+        <p style="margin:8px 0;"><strong>True or False?</strong>
+          1. Families lived on boats (<strong>True</strong>) &nbsp;·&nbsp;
+          2. Old Yaumati had an MTR station (<strong>False</strong>) &nbsp;·&nbsp;
+          3. People bought jade &amp; fruit in street markets (<strong>True</strong>)
+        </p>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Circle True or False on Worksheet 1.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B]</h4><p><strong>A</strong> reads each sentence aloud; <strong>B</strong> circles True/False and corrects #2 orally.</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E]</h4><p><strong>E</strong> leads thumbs-up/down vote; <strong>D</strong> checks past verbs; <strong>C</strong> circles final answers.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 1 · BIG CHALLENGE",
+      title: "Describe Life in Old Yaumati",
+      time: "12 Mins",
+      body: `
+        <p><strong>Task:</strong> Describe what Yaumati was like in the past and why we feel <strong>grateful</strong> for our history. Choose <strong>Option 1 (Guided)</strong> or <strong>Option 2 (Challenge)</strong>.</p>
+        <div class="word-bank-grid">
+          <div class="wb-col"><h5>Places</h5><div class="wb-tags"><span class="wb-tag">typhoon shelter</span><span class="wb-tag">shophouses</span><span class="wb-tag">fruit market</span><span class="wb-tag">temple</span></div></div>
+          <div class="wb-col"><h5>Past Actions</h5><div class="wb-tags"><span class="wb-tag">lived</span><span class="wb-tag">fished</span><span class="wb-tag">traded</span><span class="wb-tag">used to</span></div></div>
+          <div class="wb-col"><h5>Values</h5><div class="wb-tags"><span class="wb-tag">traditional</span><span class="wb-tag">crowded</span><span class="wb-tag">grateful</span><span class="wb-tag">heritage</span></div></div>
+        </div>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Write your paragraph independently and tick 3 Word Bank words.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B]</h4><p><strong>A</strong> selects 3 Word Bank words and suggests ideas; <strong>B</strong> writes and checks past verbs.</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E]</h4><p><strong>A</strong> (place), <strong>B</strong> (buildings), <strong>D</strong> (jobs), <strong>E</strong> (gratitude) each suggest 1 line; <strong>C</strong> writes &amp; polishes.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 1 · Share & Exit Ticket",
+      title: "Class Share & Exit Check",
+      time: "4 Mins",
+      body: `
+        <div class="callout-box gold">
+          <strong>Share Time (+2 Class Points):</strong> 2–3 pairs, groups, or solo volunteers read their Old Yaumati paragraph aloud!
+        </div>
+        <div class="callout-box">
+          <strong>Exit Ticket:</strong> Turn to your partner or teacher and finish this sentence:<br>
+          <em>"In the past, people in Yaumati used to __________________________."</em>
+        </div>
+      `
+    }
+  ];
+
+  // LESSON 2 SLIDES
+  const l2Slides = [
+    ...universalSlides,
+    {
+      kicker: "Lesson 2 · Movement Warm-Up",
+      title: "Clap (Past) or Stomp (Present)?",
+      time: "3 Mins",
+      body: `
+        <div class="callout-box gold">
+          <strong>Listen carefully!</strong> <strong>CLAP TWICE</strong> if it describes <strong>Old Yaumati (Past)</strong>. <strong>STOMP TWICE</strong> if it describes <strong>Yaumati Today (Present)</strong>!
+        </div>
+        <ol style="padding-left:24px; font-size:1.1rem; line-height:1.9;">
+          <li><em>"Riding the MTR train to Yau Ma Tei Station!"</em> → <strong>STOMP (Present)</strong></li>
+          <li><em>"Living on a wooden boat in the typhoon shelter!"</em> → <strong>CLAP (Past)</strong></li>
+          <li><em>"Watching a film at Broadway Cinematheque!"</em> → <strong>STOMP (Present)</strong></li>
+          <li><em>"Selling fruit from wooden handcarts in 1913!"</em> → <strong>CLAP (Past)</strong></li>
+        </ol>
+      `
+    },
+    {
+      kicker: "Lesson 2 · Flipped Learning Check",
+      title: "1960 vs. 2026 Spot-the-Difference",
+      time: "4 Mins",
+      body: `
+        <div class="callout-box">
+          <strong>Look at the 1960 and 2026 photos of Nathan Road / Yaumati:</strong><br>
+          What is the biggest change in buildings, transport, and street space?
+        </div>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Raise your hand to share one big difference you notice.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B]</h4><p><strong>A</strong> points to 1960 on the tablet; <strong>B</strong> points to 2026 and names one change.</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E]</h4><p><strong>B</strong> zooms into both photos; <strong>A–E</strong> agree on the biggest change for <strong>E</strong> to share.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 2 · SPARK",
+      title: "2 Stars & 1 Problem in Yaumati Today",
+      time: "5 Mins",
+      body: `
+        <p style="margin-bottom:10px;">Think about the streets around our school today. Record <strong>2 great things (Stars)</strong> and <strong>1 problem</strong> our neighbourhood needs to fix.</p>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Write 2 Stars and 1 Problem in your SPARK section on Worksheet 2.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B] · Street Audit</h4><p><strong>A</strong> opens Street View near school and names 2 Stars; <strong>B</strong> spots 1 problem (e.g., narrow pavement, traffic) and writes all 3.</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E] · 5-Voice Vote</h4><p><strong>A, B, C</strong> each name 1 good thing; <strong>D, E</strong> each name 1 problem; group votes on top 2 Stars + 1 Problem for <strong>C</strong> to write.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 2 · DISCOVER (Part A)",
+      title: "Comparing Then & Now",
+      time: "7 Mins",
+      body: `
+        <div class="callout-box jade">
+          <strong>Language Focus:</strong><br>
+          • <strong>Past:</strong> <code>In the past, there <strong>were</strong> low shophouses, and people travelled by wooden boats.</code><br>
+          • <strong>Present:</strong> <code>Now, there <strong>are</strong> tall skyscrapers, and people travel by MTR and buses.</code>
+        </div>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Complete the 3 comparison sentences in Part A of Worksheet 2.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B]</h4><p><strong>A</strong> reads the Past half aloud; <strong>B</strong> fills in and reads the Present half.</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E]</h4><p><strong>B</strong> displays comparison clues; <strong>A</strong> solves Row 1, <strong>D</strong> Row 2, <strong>E</strong> Row 3, <strong>C</strong> records.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 2 · DISCOVER (Part B)",
+      title: "Neighbourhood Fairness & Care Audit",
+      time: "8 Mins",
+      body: `
+        <div class="callout-box gold">
+          <strong>Values Check (Care &amp; Justice):</strong> Is Yaumati fair and safe for <strong>elderly neighbours, wheelchair users, and children</strong>?
+        </div>
+        <ul style="padding-left:20px; margin:8px 0; line-height:1.75;">
+          <li><strong>Scene 1:</strong> Cardboard boxes blocking a narrow sidewalk → <strong>Needs Improvement</strong></li>
+          <li><strong>Scene 2:</strong> Shaded benches &amp; trees near Temple Square → <strong>Fair &amp; Safe</strong></li>
+          <li><strong>Scene 3:</strong> Steep footbridge stairs with no ramp or lift → <strong>Needs Improvement</strong></li>
+        </ul>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Tick your rating for Scenes 1–3 on Worksheet 2.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B]</h4><p><strong>A</strong> describes each scene; <strong>B</strong> ticks the rating and names who needs help.</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E]</h4><p><strong>A &amp; D</strong> judge Scene 1; <strong>B &amp; E</strong> judge Scenes 2–3; <strong>C</strong> ticks the team's ratings.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 2 · BIG CHALLENGE",
+      title: "Compare & Critique Our Neighbourhood",
+      time: "12 Mins",
+      body: `
+        <p><strong>Task:</strong> Compare Yaumati in the past and today, and explain one local problem our community should improve.</p>
+        <div class="word-bank-grid">
+          <div class="wb-col"><h5>Then vs. Now</h5><div class="wb-tags"><span class="wb-tag">in the past</span><span class="wb-tag">now</span><span class="wb-tag">modern</span><span class="wb-tag">convenient</span><span class="wb-tag">MTR station</span></div></div>
+          <div class="wb-col"><h5>Problems</h5><div class="wb-tags"><span class="wb-tag">heavy traffic</span><span class="wb-tag">narrow pavement</span><span class="wb-tag">noisy</span><span class="wb-tag">steep stairs</span></div></div>
+          <div class="wb-col"><h5>People &amp; Values</h5><div class="wb-tags"><span class="wb-tag">elderly neighbours</span><span class="wb-tag">safe</span><span class="wb-tag">fair</span><span class="wb-tag">accessible</span><span class="wb-tag">improve</span></div></div>
+        </div>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Write your 4 sentences independently and tick 3 Word Bank words.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B] · Pass-the-Pen</h4><p><strong>A</strong> writes Sentences 1–2 (Past vs. Present); <strong>B</strong> writes Sentences 3–4 (Problem &amp; Who It Affects).</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E] · Split Draft</h4><p><strong>A+B</strong> draft Past vs. Present; <strong>D+E</strong> draft Problem &amp; Impact; <strong>C</strong> combines &amp; edits.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 2 · Share & Exit Ticket",
+      title: "Class Share & Exit Check",
+      time: "4 Mins",
+      body: `
+        <div class="callout-box gold">
+          <strong>Share Time (+2 Class Points):</strong> Share one street problem you noticed in Yaumati and who it affects!
+        </div>
+        <div class="callout-box">
+          <strong>Exit Ticket:</strong> Finish this sentence aloud:<br>
+          <em>"In the past, Yaumati had ____________________, but now there is/are ____________________."</em>
+        </div>
+      `
+    }
+  ];
+
+  // LESSON 3 SLIDES (Caring for Our Neighbours)
+  const l3Slides = [
+    ...universalSlides,
+    {
+      kicker: "Lesson 3 · Movement Warm-Up",
+      title: "Walk in Someone Else's Shoes!",
+      time: "3 Mins",
+      body: `
+        <div class="callout-box gold">
+          <strong>Empathy Role-Play!</strong> Move slowly in place and imagine how different neighbours experience Yaumati's busy streets:
+        </div>
+        <ol style="padding-left:24px; font-size:1.08rem; line-height:1.9;">
+          <li><em>"Pushing a heavy fruit trolley up a bumpy sidewalk!"</em></li>
+          <li><em>"Walking slowly with a walking stick past crowded shop boxes!"</em></li>
+          <li><em>"Carrying a heavy schoolbag across a busy zebra crossing!"</em></li>
+          <li><em>"Giving your seat or holding a door open with a smile!"</em></li>
+        </ol>
+      `
+    },
+    {
+      kicker: "Lesson 3 · Flipped Learning Check",
+      title: "Community Voices Quiz",
+      time: "4 Mins",
+      body: `
+        <div class="callout-box">
+          <strong>Quick Question:</strong> Why does <strong>Grandma Chan (82)</strong> find walking near street markets difficult?
+          <br><button class="reveal-btn" onclick="toggleReveal(this)">Show Answer</button>
+          <div class="answer-text">Answer: Because boxes block the narrow pavement and there are few shaded benches to rest!</div>
+        </div>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Share one way neighbours can help Grandma Chan feel safe.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B]</h4><p><strong>A</strong> reads Grandma Chan's quote on the tablet; <strong>B</strong> suggests one caring action.</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E]</h4><p><strong>B</strong> displays the 3 resident cards; <strong>A–E</strong> pick who needs urgent help and <strong>E</strong> explains why.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 3 · SPARK",
+      title: "Who Needs a Helping Hand in Yaumati?",
+      time: "5 Mins",
+      body: `
+        <p style="margin-bottom:10px;">Think about everyone who lives, works, or studies in Yaumati. List <strong>3 groups of neighbours</strong> who need safe, caring streets.</p>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Write 3 groups in the SPARK section on Worksheet 3.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B]</h4><p><strong>A</strong> names Group 1 &amp; 3; <strong>B</strong> names Group 2 and writes all 3 on Worksheet 3.</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E]</h4><p><strong>A–E</strong> each suggest 1 group around the table; <strong>C</strong> writes the top 3.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 3 · DISCOVER",
+      title: "Matching Community Voices to Caring Solutions",
+      time: "10 Mins",
+      body: `
+        <div class="callout-box jade">
+          <strong>Language Focus (Should / Can + Purpose):</strong><br>
+          • <code>Shopkeepers <strong>should</strong> keep the pavement clear <strong>so that</strong> elderly neighbours can walk safely.</code><br>
+          • <code>Drivers <strong>should</strong> slow down near our school.</code>
+        </div>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Complete the 3 neighbour solutions in Section 2 of Worksheet 3.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B]</h4><p><strong>A</strong> reads each resident's problem from the tablet; <strong>B</strong> writes the <code>should / can</code> solution.</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E]</h4><p><strong>A</strong> solves Grandma Chan, <strong>D</strong> solves Uncle Lee, <strong>E</strong> solves Mei-Ling; <strong>C</strong> writes all 3.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 3 · BIG CHALLENGE",
+      title: "Our Community Care Pledge",
+      time: "12 Mins",
+      body: `
+        <p><strong>Task:</strong> Write a <strong>Community Care Pledge</strong> explaining who needs help in Yaumati and what we should do to show empathy and respect.</p>
+        <div class="word-bank-grid">
+          <div class="wb-col"><h5>Neighbours</h5><div class="wb-tags"><span class="wb-tag">elderly residents</span><span class="wb-tag">wheelchair users</span><span class="wb-tag">shopkeepers</span><span class="wb-tag">students</span></div></div>
+          <div class="wb-col"><h5>Action Verbs</h5><div class="wb-tags"><span class="wb-tag">should keep clear</span><span class="wb-tag">should slow down</span><span class="wb-tag">can plant</span><span class="wb-tag">can share</span></div></div>
+          <div class="wb-col"><h5>Values</h5><div class="wb-tags"><span class="wb-tag">empathy</span><span class="wb-tag">kindness</span><span class="wb-tag">shaded</span><span class="wb-tag">welcoming</span><span class="wb-tag">respect</span></div></div>
+        </div>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Write your 4-sentence pledge independently and tick 3 Word Bank words.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B]</h4><p><strong>A</strong> drafts Sentences 1–2 (the neighbour &amp; problem); <strong>B</strong> drafts Sentences 3–4 (the caring action &amp; result).</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E]</h4><p><strong>A, B, D, E</strong> each contribute one pledge sentence; <strong>C</strong> writes and checks grammar.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 3 · Share & Exit Ticket",
+      title: "Care Pledge Share & Bridge to 2050",
+      time: "4 Mins",
+      body: `
+        <div class="callout-box gold">
+          <strong>Share Time (+2 Class Points):</strong> Invite 2–3 pairs/groups to read their Community Care Pledge aloud!
+        </div>
+        <div class="callout-box violet">
+          <strong>Preview of Lesson 4:</strong> Next lesson, you become <strong>Urban Designers for Yaumati 2050</strong>—turning today's caring ideas into real futuristic upgrades!
+        </div>
+      `
+    }
+  ];
+
+  // LESSON 4 SLIDES (Yaumati 2050 Blueprint)
+  const l4Slides = [
+    ...universalSlides,
+    {
+      kicker: "Lesson 4 · Movement Warm-Up",
+      title: "Welcome to Yaumati 2050!",
+      time: "3 Mins",
+      body: `
+        <div class="callout-box gold">
+          <strong>Imagine it is the year 2050!</strong> Stand up and act out our future green and caring neighbourhood:
+        </div>
+        <ol style="padding-left:24px; font-size:1.1rem; line-height:1.9;">
+          <li><em>"Walking through a cool rooftop garden above Temple Street!"</em></li>
+          <li><em>"Helping an elderly neighbour onto a smooth solar-powered street lift!"</em></li>
+          <li><em>"Turning recycled plastic into smart shaded park benches!"</em></li>
+          <li><em>"Taking a photo outside the Yaumati Heritage Museum!"</em></li>
+        </ol>
+      `
+    },
+    {
+      kicker: "Lesson 4 · Flipped Learning Check",
+      title: "Green & Caring Cities of the Future",
+      time: "4 Mins",
+      body: `
+        <div class="callout-box">
+          <strong>Which future upgrade from our Google Classroom video would help Yaumati's hot, crowded streets the most?</strong><br>
+          1. Vertical Forest &amp; Rooftop Gardens &nbsp;|&nbsp; 2. Car-Free Green Pedestrian Zones &nbsp;|&nbsp; 3. Solar Walkways &amp; Elderly Street Lifts
+        </div>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Hold up 1, 2, or 3 fingers and share one reason.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B]</h4><p><strong>A</strong> picks an idea on the tablet; <strong>B</strong> explains how it helps Yaumati residents.</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E]</h4><p><strong>B</strong> displays the 3 options; <strong>A–E</strong> vote and <strong>E</strong> explains the team's choice.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 4 · SPARK",
+      title: "3 Wishes for Yaumati in 2050",
+      time: "5 Mins",
+      body: `
+        <p style="margin-bottom:10px;">Imagine Yaumati 25 years from now. Write or sketch <strong>3 futuristic wishes</strong> on Worksheet 4.</p>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Write 3 wishes in the SPARK section of Worksheet 4.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B] · Think-Pair-Write</h4><p><strong>A</strong> names 3 futuristic wishes; <strong>B</strong> writes them down on the shared worksheet.</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E] · Rapid Brainstorm</h4><p><strong>A–E</strong> each pitch 1 wish in 10 seconds; <strong>A</strong> leads a vote on the top 3 for <strong>C</strong> to write.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 4 · DISCOVER",
+      title: "Our 2050 Yaumati Blueprint (First Conditional)",
+      time: "12 Mins",
+      body: `
+        <p>Choose <strong>1 local spot</strong> (<code>Temple Street</code> / <code>Fruit Market</code> / <code>Outside Our School</code> / <code>Yau Ma Tei Park</code>) and design <strong>3 upgrades</strong> using <code>If we build/add..., then...</code>:</p>
+        <ul style="padding-left:20px; margin:8px 0; line-height:1.7;">
+          <li><strong>1. Green / Eco Upgrade</strong> (e.g., rooftop gardens, solar lights, vertical forests)</li>
+          <li><strong>2. Caring / Inclusive Upgrade</strong> (e.g., street elevators for elderly neighbours, wide ramps)</li>
+          <li><strong>3. Heritage / Culture Upgrade</strong> (e.g., Yaumati Heritage Museum, youth art &amp; reading hub)</li>
+        </ul>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Sketch your design and complete the 3 <code>If we...</code> sentences on Worksheet 4.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B] · Design Duo</h4><p><strong>A</strong> checks local map &amp; Word Bank on tablet; <strong>B</strong> draws the blueprint and writes the 3 plans.</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E] · Station Blueprint</h4><p><strong>B</strong> pulls up map; <strong>D</strong> draws blueprint; <strong>A</strong> plans Eco, <strong>E</strong> plans Caring, <strong>C</strong> writes all 3 sentences.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 4 · BIG CHALLENGE",
+      title: "Drafting Our 2050 Pitch Script",
+      time: "12 Mins",
+      body: `
+        <p><strong>Task:</strong> Write your 2050 Yaumati pitch script using future modals (<code>will, could, might</code>): <strong>what you will build</strong>, <strong>who it helps</strong>, and <strong>how it protects our heritage</strong>.</p>
+        <div class="word-bank-grid">
+          <div class="wb-col"><h5>2050 Tech &amp; Eco</h5><div class="wb-tags"><span class="wb-tag">rooftop garden</span><span class="wb-tag">solar lights</span><span class="wb-tag">vertical forest</span><span class="wb-tag">pedestrian zone</span></div></div>
+          <div class="wb-col"><h5>Caring &amp; Heritage</h5><div class="wb-tags"><span class="wb-tag">street elevator</span><span class="wb-tag">wide ramp</span><span class="wb-tag">heritage museum</span><span class="wb-tag">community hub</span></div></div>
+          <div class="wb-col"><h5>Future Modals</h5><div class="wb-tags"><span class="wb-tag">will</span><span class="wb-tag">could</span><span class="wb-tag">might</span><span class="wb-tag">eco-friendly</span><span class="wb-tag">inclusive</span></div></div>
+        </div>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Write your 4-sentence pitch script on Worksheet 4.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B]</h4><p><strong>A</strong> writes Sentences 1–2 (vision &amp; upgrade); <strong>B</strong> writes Sentences 3–4 (who it helps &amp; heritage).</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E]</h4><p><strong>C</strong> writes as <strong>E</strong> (intro), <strong>A</strong> (Eco), <strong>D</strong> (Caring), and <strong>B</strong> (Heritage) craft each line.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 4 · Blueprint Check",
+      title: "Blueprint Readiness Check",
+      time: "3 Mins",
+      body: `
+        <div class="callout-box jade">
+          <strong>Before Lesson 5 Showcase:</strong> Make sure your 2050 Blueprint has clear English labels, at least <strong>3 Word Bank words</strong>, and every team member's name at the top!
+        </div>
+      `
+    }
+  ];
+
+  // LESSON 5 SLIDES (2050 Showcase & Gallery Walk)
+  const l5Slides = [
+    ...universalSlides,
+    {
+      kicker: "Lesson 5 · Movement & Voice Warm-Up",
+      title: "Power Pose & Clear Speaker Warm-Up!",
+      time: "3 Mins",
+      body: `
+        <div class="callout-box gold">
+          <strong>Stand tall like a 2050 City Architect!</strong> Practice our 3 Golden Presentation Rules together:
+        </div>
+        <ol style="padding-left:24px; font-size:1.12rem; line-height:1.9;">
+          <li><strong>Rule 1 (Screens Down):</strong> Keep tablets flat on the desk while presenters speak!</li>
+          <li><strong>Rule 2 (Big Voice &amp; Eye Contact):</strong> Project your voice to the back row of the classroom!</li>
+          <li><strong>Rule 3 (Show Your Blueprint):</strong> Point clearly to your Eco, Caring, and Heritage features!</li>
+        </ol>
+      `
+    },
+    {
+      kicker: "Lesson 5 · SPARK",
+      title: "60-Second Pitch Rehearsal",
+      time: "5 Mins",
+      body: `
+        <p style="margin-bottom:10px;">Take out your <strong>Lesson 4 Blueprint</strong> and <strong>Worksheet 5</strong>. Rehearse your spoken parts once quietly!</p>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Read your 4-sentence pitch quietly twice and check pronunciation.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B] · Dual-Voice Rehearsal</h4><p><strong>A</strong> practices Sentences 1–2 (vision &amp; upgrade); <strong>B</strong> practices Sentences 3–4 (who it helps &amp; heritage).</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E] · Full Team Rehearsal</h4><p><strong>E</strong> introduces spot, <strong>A</strong> explains Eco upgrade, <strong>D</strong> points to Caring upgrade, <strong>B</strong> explains Heritage, <strong>C</strong> holds blueprint.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 5 · DISCOVER",
+      title: "Live 2050 Showcase & Gallery Walk",
+      time: "18 Mins",
+      body: `
+        <div class="callout-box jade">
+          <strong>Active Listening Mission:</strong> As you listen to other presenters (or rotate in our Gallery Walk), complete <strong>2 Peer Feedback boxes</strong> on Worksheet 5!
+        </div>
+        <div class="callout-box gold">
+          <strong>Mandatory Peer Feedback Frame:</strong><br>
+          <em>"We like <strong>[Name / Group ___]'s</strong> idea to build _______________________ because it will help _______________________."</em>
+        </div>
+        <div class="modes-grid">
+          <div class="mode-card solo"><h4>[SOLO]</h4><p>Present your pitch or give 2 spoken/written peer comments.</p></div>
+          <div class="mode-card pair"><h4>[PAIR: A &amp; B]</h4><p><strong>A</strong> writes Feedback 1; <strong>B</strong> writes Feedback 2 and shares one aloud for +2 Class Points.</p></div>
+          <div class="mode-card group"><h4>[GROUP: A–E]</h4><p><strong>A &amp; B</strong> agree on Feedback 1; <strong>D &amp; E</strong> agree on Feedback 2; <strong>C</strong> records both on Worksheet 5.</p></div>
+        </div>
+      `
+    },
+    {
+      kicker: "Lesson 5 · BIG CHALLENGE",
+      title: "My 5-Lesson Unit Reflection",
+      time: "8 Mins",
+      body: `
+        <p>Complete Section 3 on <strong>Worksheet 5</strong> reflecting on Yaumati's past, present, and 2050 future:</p>
+        <ul style="padding-left:20px; margin:10px 0; line-height:1.8;">
+          <li>1. One thing I learned about <strong>Old Yaumati</strong> is...</li>
+          <li>2. One way we can <strong>care for our neighbours</strong> today is...</li>
+          <li>3. My favourite <strong>Yaumati 2050</strong> idea in our class is...</li>
+        </ul>
+      `
+    },
+    {
+      kicker: "Lesson 5 · Unit Finale",
+      title: "Class Points Finale & Future Citizen Awards!",
+      time: "4 Mins",
+      body: `
+        ${futuristicSkylineSVG}
+        <div class="callout-box gold">
+          <strong>Congratulations, Primary 5 Future Architects!</strong> Check the Class Points scoreboard at the top and celebrate our winning class and caring designs for Yaumati 2050!
+        </div>
+      `
+    }
+  ];
+
+  const decks = { l1: l1Slides, l2: l2Slides, l3: l3Slides, l4: l4Slides, l5: l5Slides };
+  const currentIdx = { l1: 0, l2: 0, l3: 0, l4: 0, l5: 0 };
+  let activeDeck = 'l1';
+
+  function renderDeck(deckKey) {
+    const slides = decks[deckKey];
+    const idx = currentIdx[deckKey];
+    const slide = slides[idx];
+    const stage = document.getElementById(`${deckKey}-stage`);
+    const counter = document.getElementById(`${deckKey}-counter`);
+    const prevBtn = document.getElementById(`${deckKey}-prev`);
+    const nextBtn = document.getElementById(`${deckKey}-next`);
+    const thumbs = document.getElementById(`${deckKey}-thumbs`);
+
+    counter.textContent = `Slide ${idx + 1} of ${slides.length}`;
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === slides.length - 1;
+
+    stage.innerHTML = `
+      <div>
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">${slide.kicker}</div>
+            <h2 class="slide-title">${slide.title}</h2>
+          </div>
+          <span class="slide-time-tag">${slide.time}</span>
+        </div>
+        <div class="slide-body">${slide.body}</div>
+      </div>
+      <div class="slide-footer">
+        <span>Yaumati Catholic Primary School · Primary 5 NET (2050 Unit)</span>
+        <span>Slide ${idx + 1} / ${slides.length}</span>
+      </div>
+    `;
+
+    thumbs.innerHTML = slides.map((s, i) => `
+      <button class="thumb-btn ${i === idx ? 'active' : ''}" onclick="goToSlide('${deckKey}', ${i})">
+        <strong>${i + 1}. ${s.title.slice(0, 22)}${s.title.length > 22 ? '...' : ''}</strong>
+        <span>${s.time}</span>
+      </button>
+    `).join('');
+  }
+
+  function moveSlide(deckKey, delta) {
+    const max = decks[deckKey].length - 1;
+    currentIdx[deckKey] = Math.min(max, Math.max(0, currentIdx[deckKey] + delta));
+    renderDeck(deckKey);
+  }
+
+  function goToSlide(deckKey, index) {
+    currentIdx[deckKey] = index;
+    renderDeck(deckKey);
+  }
+
+  function switchView(viewId, btn) {
+    document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+    document.getElementById(`view-${viewId}`).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (viewId === 'lesson1') activeDeck = 'l1';
+    if (viewId === 'lesson2') activeDeck = 'l2';
+    if (viewId === 'lesson3') activeDeck = 'l3';
+    if (viewId === 'lesson4') activeDeck = 'l4';
+    if (viewId === 'lesson5') activeDeck = 'l5';
+  }
+
+  function toggleReveal(btn) {
+    const ans = btn.nextElementSibling;
+    ans.classList.toggle('shown');
+    btn.textContent = ans.classList.contains('shown') ? 'Hide' : 'Reveal';
+  }
+
+  // Class Points Logic
+  const points = { '5A': 0, '5B': 0, '5C': 0, '5D': 0, '5E': 0 };
+  function changePts(cls, delta) {
+    points[cls] = Math.max(0, points[cls] + delta);
+    document.getElementById(`pts-${cls}`).textContent = points[cls];
+  }
+
+  // Mode Filter Logic
+  function setMode(mode, btn) {
+    document.body.classList.remove('filter-solo', 'filter-pair', 'filter-group');
+    if (mode !== 'all') document.body.classList.add(`filter-${mode}`);
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // Classroom Countdown Timer
+  let timerSeconds = 300;
+  let timerInterval = null;
+
+  function updateTimerDisplay() {
+    const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+    const s = String(timerSeconds % 60).padStart(2, '0');
+    document.getElementById('timer-display').textContent = `${m}:${s}`;
+  }
+
+  function setTimer(sec) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    document.getElementById('timer-toggle').textContent = 'Start';
+    timerSeconds = sec;
+    updateTimerDisplay();
+  }
+
+  function toggleTimer() {
+    const btn = document.getElementById('timer-toggle');
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      btn.textContent = 'Start';
+    } else {
+      btn.textContent = 'Pause';
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          btn.textContent = 'Done!';
+        }
+      }, 1000);
+    }
+  }
+
+  // Keyboard Navigation
+  document.addEventListener('keydown', (e) => {
+    if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if (e.key === 'ArrowRight') moveSlide(activeDeck, 1);
+    if (e.key === 'ArrowLeft') moveSlide(activeDeck, -1);
+  });
+
+  // Initial Render
+  ['l1', 'l2', 'l3', 'l4', 'l5'].forEach(renderDeck);
+</script>
+</body>
+</html>
