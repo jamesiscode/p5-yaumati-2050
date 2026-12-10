@@ -12,6 +12,7 @@ import {
   Pencil,
   PlayCircle,
   Presentation,
+  QrCode,
   RotateCcw,
   School,
   Sliders,
@@ -26,6 +27,7 @@ import {
   getSlideText,
 } from '../lessons/activeLesson';
 import type { RandomiserConfig } from './ClassroomRandomiserModal';
+import { RoomQrModal } from './RoomQrModal';
 import {
   ClassroomBackupJson,
   exportCustomizationsJson,
@@ -117,6 +119,7 @@ export const TeacherDrawer: React.FC<TeacherDrawerProps> = ({
 }) => {
   const [tab, setTab] = useState<DrawerTab>('guide');
   const [exportBusy, setExportBusy] = useState<string | null>(null);
+  const [showQrModal, setShowQrModal] = useState<boolean>(false);
   const jsonInputRef = useRef<HTMLInputElement | null>(null);
 
   const editFields = ACTIVE_LESSON_EDIT_META[activeLesson.id]?.[currentSlide] || [];
@@ -374,9 +377,22 @@ export const TeacherDrawer: React.FC<TeacherDrawerProps> = ({
             <div className="rounded-xl bg-[#131F35] border border-slate-700/80 p-4 space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-400 font-semibold">Live Room Code</span>
-                <span className="font-mono text-base font-bold text-sky-300 tracking-widest">
-                  {room.roomId}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-base font-bold text-sky-300 tracking-widest">
+                    {room.roomId}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      SoundFX.playClick();
+                      setShowQrModal(true);
+                    }}
+                    className="px-2 py-1 rounded bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 font-semibold text-[11px] flex items-center gap-1 cursor-pointer"
+                  >
+                    <QrCode className="w-3.5 h-3.5" />
+                    <span>Show QR</span>
+                  </button>
+                </div>
               </div>
 
               <button
@@ -772,6 +788,13 @@ export const TeacherDrawer: React.FC<TeacherDrawerProps> = ({
           </div>
         )}
       </div>
+      <RoomQrModal
+        isOpen={showQrModal}
+        roomId={room.roomId}
+        schoolName={schoolName}
+        onClose={() => setShowQrModal(false)}
+        onNotify={onNotify}
+      />
     </aside>
   );
 };

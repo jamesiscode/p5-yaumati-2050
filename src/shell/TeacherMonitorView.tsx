@@ -34,6 +34,7 @@ import {
   injectSimulatedStudents,
   teacherUpdateSubmission,
 } from './LiveClassroomService';
+import { MiniQrPreviewButton, RoomQrModal } from './RoomQrModal';
 import { SoundFX } from './soundFx';
 import {
   BonusGateMode,
@@ -112,6 +113,7 @@ export const TeacherMonitorView: React.FC<TeacherMonitorViewProps> = ({
   const [newPinDraft, setNewPinDraft] = useState<string>(teacherPin);
   const [confirmPurge, setConfirmPurge] = useState<boolean>(false);
   const [purging, setPurging] = useState<boolean>(false);
+  const [showQrModal, setShowQrModal] = useState<boolean>(false);
 
   const [filter, setFilter] = useState<'all' | 'help' | 'bonus' | 'submitted'>('all');
   const [inspectedSubId, setInspectedSubId] = useState<string | null>(null);
@@ -313,31 +315,34 @@ export const TeacherMonitorView: React.FC<TeacherMonitorViewProps> = ({
           {/* Room Identity & Join Card */}
           <div className="lg:col-span-7 rounded-2xl bg-[#111C30] border border-slate-800 p-5 flex flex-col justify-between gap-4">
             <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <p className="text-xs font-semibold text-sky-400">Live Classroom Room Code</p>
-                <div className="flex items-center gap-3 mt-1">
-                  <span className="font-mono text-4xl font-bold tracking-widest text-white">
-                    {room.roomId}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleCopyStudentLink}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Copy className="w-3.5 h-3.5" />
-                    <span>Copy Join Link</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      SoundFX.playClick();
-                      onResetRoomCode(generateRoomCode());
-                    }}
-                    title="Generate new 4-digit room code"
-                    className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                  </button>
+              <div className="flex items-start gap-4">
+                <MiniQrPreviewButton roomId={room.roomId} onClick={() => setShowQrModal(true)} />
+                <div>
+                  <p className="text-xs font-semibold text-sky-400">Live Classroom Room Code</p>
+                  <div className="flex flex-wrap items-center gap-2.5 mt-1">
+                    <span className="font-mono text-4xl font-bold tracking-widest text-white">
+                      {room.roomId}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopyStudentLink}
+                      className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy Link</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        SoundFX.playClick();
+                        onResetRoomCode(generateRoomCode());
+                      }}
+                      title="Generate new 4-digit room code"
+                      className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 cursor-pointer"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -348,7 +353,7 @@ export const TeacherMonitorView: React.FC<TeacherMonitorViewProps> = ({
                   className="px-3.5 py-2 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <Tablet className="w-4 h-4" />
-                  <span>Open Student Tablet View</span>
+                  <span>Open Student View</span>
                 </button>
                 {editingPin ? (
                   <div className="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1">
@@ -1059,6 +1064,13 @@ export const TeacherMonitorView: React.FC<TeacherMonitorViewProps> = ({
           </div>
         </div>
       )}
+      <RoomQrModal
+        isOpen={showQrModal}
+        roomId={room.roomId}
+        schoolName={room.schoolName}
+        onClose={() => setShowQrModal(false)}
+        onNotify={onNotify}
+      />
     </main>
   );
 };
