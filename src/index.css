@@ -59,10 +59,34 @@
 .slide-container {
   position: absolute;
   inset: 0;
-  padding: 52px 48px 40px 48px;
+  padding: 48px 46px 36px 46px;
   display: flex;
   flex-direction: column;
   animation: slideEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Authentic Printable Paper Ruled Lines */
+.paper-ruled-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent calc(2rem - 1px),
+    #cbd5e1 calc(2rem - 1px),
+    #cbd5e1 2rem
+  );
+  line-height: 2rem;
+}
+
+.paper-input-line {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid #475569;
+  border-radius: 0;
+}
+
+.paper-input-line:focus {
+  border-bottom-color: #0284c7;
+  background: rgba(240, 249, 255, 0.45);
 }
 
 @keyframes slideEnter {
@@ -118,9 +142,10 @@
   }
 }
 
-/* Crisp Print Styles for Worksheets, Offline Cards & EDB Rubric */
+/* Crisp Print Styles for A3 Landscape Worksheets, Offline Cards & EDB Rubric */
 @page {
-  margin: 10mm;
+  size: A3 landscape;
+  margin: 7mm 9mm;
 }
 
 @media print {
@@ -137,7 +162,14 @@
   }
   .print-sheet {
     box-shadow: none !important;
-    border-color: #0F172A !important;
+    border-color: transparent !important;
     max-width: 100% !important;
+    width: 100% !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

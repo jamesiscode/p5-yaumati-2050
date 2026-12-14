@@ -3,14 +3,19 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
+  Clock,
+  Dices,
   LayoutGrid,
   Maximize2,
   Minimize2,
+  Pause,
+  Play,
+  Plus,
   Sparkles,
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { LessonId, LessonManifest } from './types';
+import { ClassCode, LessonId, LessonManifest } from './types';
 
 interface StageShellProps {
   schoolName: string;
@@ -23,33 +28,30 @@ interface StageShellProps {
   hasNext: boolean;
   sfxEnabled: boolean;
   isDrawerOpen: boolean;
+  isFullscreen: boolean;
+  timerSeconds?: number;
+  timerRunning?: boolean;
+  activeClass?: ClassCode;
+  activeClassPoints?: number;
   onSelectLesson: (id: LessonId) => void;
   onPrevSlide: () => void;
   onNextSlide: () => void;
   onOpenNavigator: () => void;
   onToggleDrawer: () => void;
   onToggleSfx: () => void;
+  onToggleFullscreen: () => void;
+  onToggleTimer?: () => void;
+  onAddClassPoint?: () => void;
+  onOpenRandomiser?: () => void;
   onCelebrate: () => void;
   children: React.ReactNode;
 }
 
-interface FullscreenDoc extends Document {
-  webkitFullscreenElement?: Element | null;
-  webkitExitFullscreen?: () => Promise<void> | void;
-}
-
-interface FullscreenEl extends HTMLElement {
-  webkitRequestFullscreen?: () => Promise<void> | void;
-}
-
-function detectBrowserFullscreen(): boolean {
-  if (typeof document === 'undefined' || typeof window === 'undefined') return false;
-  const fsDoc = document as FullscreenDoc;
-  if (fsDoc.fullscreenElement || fsDoc.webkitFullscreenElement) return true;
-  // Detect browser F11 fullscreen
-  const heightMatch = Math.abs(window.innerHeight - window.screen.height) <= 4;
-  const widthMatch = Math.abs(window.innerWidth - window.screen.width) <= 4;
-  return heightMatch && widthMatch;
+function formatTimerShort(sec: number): string {
+  const s = Math.max(0, sec);
+  const m = String(Math.floor(s / 60)).padStart(2, '0');
+  const rem = String(s % 60).padStart(2, '0');
+  return `${m}:${rem}`;
 }
 
 export const StageShell: React.FC<StageShellProps> = ({
@@ -62,48 +64,45 @@ export const StageShell: React.FC<StageShellProps> = ({
   hasNext,
   sfxEnabled,
   isDrawerOpen,
+  isFullscreen,
+  timerSeconds = 300,
+  timerRunning = false,
+  activeClass = '5A',
+  activeClassPoints = 0,
   onSelectLesson,
   onPrevSlide,
   onNextSlide,
   onOpenNavigator,
   onToggleDrawer,
   onToggleSfx,
+  onToggleFullscreen,
+  onToggleTimer,
+  onAddClassPoint,
+  onOpenRandomiser,
   onCelebrate,
   children,
 }) => {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const [scale, setScale] = useState(1);
-  const [isFullscreen, setIsFullscreen] = useState<boolean>(() => detectBrowserFullscreen());
+  const [hudActive, setHudActive] = useState(true);
+  const idleTimerRef = useRef<number | null>(null);
 
-  // Automatically remove the 60px hosting-badge clearance when opened locally as Offline HTML (file://)
+  // Automatically remove the 60px hosting-badge clearance when opened locally as Offline HTML (file://) or in fullscreen
   const isOnlineHost =
     typeof window !== 'undefined' &&
     (window.location.protocol === 'http:' || window.location.protocol === 'https:');
-  const bottomSafePx = isOnlineHost ? 60 : 0;
-
-  useEffect(() => {
-    const syncFullscreen = () => setIsFullscreen(detectBrowserFullscreen());
-    document.addEventListener('fullscreenchange', syncFullscreen);
-    document.addEventListener('webkitfullscreenchange', syncFullscreen);
-    window.addEventListener('resize', syncFullscreen);
-    return () => {
-      document.removeEventListener('fullscreenchange', syncFullscreen);
-      document.removeEventListener('webkitfullscreenchange', syncFullscreen);
-      window.removeEventListener('resize', syncFullscreen);
-    };
-  }, []);
+  const bottomSafePx = isOnlineHost && !isFullscreen ? 60 : 0;
 
   useEffect(() => {
     const updateScale = () => {
       const el = viewportRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      // Reserve space for the compact lesson strip (when not fullscreen) and control dock + online safe strip
+      // In fullscreen, fill 100% edge-to-edge on smartboard with zero reserved chrome bars
       const lessonBarReserve = isFullscreen ? 0 : 42;
-      const bottomDockReserve = 58 + bottomSafePx;
+      const bottomDockReserve = isFullscreen ? 0 : 58 + bottomSafePx;
       const availW = Math.max(320, rect.width);
       const availH = Math.max(200, rect.height - lessonBarReserve - bottomDockReserve);
-      // Uncapped scaling so 1080p & 4K smartboards fill cleanly edge-to-edge
       const next = Math.min(availW / 1280, availH / 720);
       setScale(Math.max(0.25, next));
     };
@@ -118,27 +117,41 @@ export const StageShell: React.FC<StageShellProps> = ({
     };
   }, [isFullscreen, bottomSafePx]);
 
-  const toggleFullscreen = () => {
-    const fsDoc = document as FullscreenDoc;
-    const rootEl = document.documentElement as FullscreenEl;
-    if (!fsDoc.fullscreenElement && !fsDoc.webkitFullscreenElement) {
-      if (rootEl.requestFullscreen) {
-        rootEl.requestFullscreen().catch(() => {});
-      } else if (rootEl.webkitRequestFullscreen) {
-        rootEl.webkitRequestFullscreen();
-      }
-    } else if (fsDoc.exitFullscreen) {
-      fsDoc.exitFullscreen().catch(() => {});
-    } else if (fsDoc.webkitExitFullscreen) {
-      fsDoc.webkitExitFullscreen();
+  // Auto-fade fullscreen control dock smoothly when smartboard is idle
+  useEffect(() => {
+    if (!isFullscreen) {
+      setHudActive(true);
+      if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
+      return;
     }
-  };
+
+    const pokeHud = () => {
+      setHudActive(true);
+      if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = window.setTimeout(() => setHudActive(false), 3200);
+    };
+
+    pokeHud();
+    window.addEventListener('pointermove', pokeHud, { passive: true });
+    window.addEventListener('pointerdown', pokeHud, { passive: true });
+    window.addEventListener('keydown', pokeHud);
+    return () => {
+      if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
+      window.removeEventListener('pointermove', pokeHud);
+      window.removeEventListener('pointerdown', pokeHud);
+      window.removeEventListener('keydown', pokeHud);
+    };
+  }, [isFullscreen]);
+
+  const activeLesson = lessons.find((l) => l.id === activeLessonId);
 
   return (
     <div
       ref={viewportRef}
-      style={{ paddingBottom: `${bottomSafePx + 58}px` }}
-      className="relative flex-1 w-full overflow-hidden flex flex-col items-center justify-center bg-[#080E1A] select-none"
+      style={{ paddingBottom: isFullscreen ? '0px' : `${bottomSafePx + 58}px` }}
+      className={`relative flex-1 w-full overflow-hidden flex flex-col items-center justify-center select-none ${
+        isFullscreen ? 'bg-[#09101E] h-screen w-screen' : 'bg-[#080E1A]'
+      }`}
     >
       {/* Lesson Switcher Bar above Stage (hidden in edge-to-edge fullscreen) */}
       {!isFullscreen && (
@@ -180,8 +193,11 @@ export const StageShell: React.FC<StageShellProps> = ({
           }}
         >
           {/* Quiet Stage Top Metadata */}
-          <div className="absolute top-4 left-12 right-12 z-20 flex items-center justify-between text-xs font-medium text-slate-400 pointer-events-none">
-            <span>{schoolName} · Primary 5 NET</span>
+          <div className="absolute top-3.5 left-11 right-11 z-20 flex items-center justify-between text-xs font-medium text-slate-400 pointer-events-none">
+            <span>
+              {schoolName} · Primary 5 NET
+              {activeLesson ? ` · ${activeLesson.shortLabel}` : ''}
+            </span>
             <span className="font-mono tabular-nums text-sky-300">
               Slide {activePosition} / {activeTotal}
             </span>
@@ -191,10 +207,13 @@ export const StageShell: React.FC<StageShellProps> = ({
         </div>
       </div>
 
-      {/* Bottom Presentation Control Bar (Lifted above online 60px hosting-badge clearance) */}
+      {/* Bottom Presentation Control Bar */}
       <div
-        style={{ bottom: `${bottomSafePx + 10}px` }}
-        className="no-print fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0F172A]/95 border border-slate-700/80 shadow-xl backdrop-blur-md"
+        style={{ bottom: isFullscreen ? '14px' : `${bottomSafePx + 10}px` }}
+        onMouseEnter={() => setHudActive(true)}
+        className={`no-print fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0F172A]/95 border border-slate-700/80 shadow-xl backdrop-blur-md transition-opacity duration-300 ${
+          isFullscreen && !hudActive ? 'opacity-25 hover:opacity-100' : 'opacity-100'
+        }`}
       >
         <button
           type="button"
@@ -230,7 +249,54 @@ export const StageShell: React.FC<StageShellProps> = ({
           <ChevronRight className="w-4 h-4" />
         </button>
 
+        {/* Compact Fullscreen Live Timer & Class Points HUD */}
+        {isFullscreen && onToggleTimer && (
+          <>
+            <div className="w-px h-5 bg-slate-700 mx-0.5" />
+            <button
+              type="button"
+              onClick={onToggleTimer}
+              title="Start / Pause Class Timer"
+              className={`px-2.5 py-1.5 rounded-lg font-mono tabular-nums text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                timerRunning
+                  ? 'bg-amber-400 text-slate-950'
+                  : 'bg-slate-800 hover:bg-slate-700 text-amber-300'
+              }`}
+            >
+              {timerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+              <Clock className="w-3.5 h-3.5" />
+              <span>{formatTimerShort(timerSeconds)}</span>
+            </button>
+          </>
+        )}
+
+        {isFullscreen && onAddClassPoint && (
+          <button
+            type="button"
+            onClick={onAddClassPoint}
+            title={`Award +1 point to ${activeClass}`}
+            className="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-mono text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-3 h-3" />
+            <span>
+              {activeClass}: {activeClassPoints}
+            </span>
+          </button>
+        )}
+
         <div className="w-px h-5 bg-slate-700 mx-0.5" />
+
+        {onOpenRandomiser && isFullscreen && (
+          <button
+            type="button"
+            onClick={onOpenRandomiser}
+            title="Student & Group Randomiser (R)"
+            className="px-2.5 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 text-xs font-semibold flex items-center gap-1 cursor-pointer whitespace-nowrap"
+          >
+            <Dices className="w-3.5 h-3.5" />
+            <span>Pick</span>
+          </button>
+        )}
 
         <button
           type="button"
@@ -272,8 +338,9 @@ export const StageShell: React.FC<StageShellProps> = ({
 
         <button
           type="button"
-          onClick={toggleFullscreen}
-          aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+          onClick={onToggleFullscreen}
+          aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter smartboard fullscreen'}
+          title="Smartboard Fullscreen (F)"
           className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
             isFullscreen
               ? 'bg-amber-400 text-slate-950'
@@ -283,12 +350,12 @@ export const StageShell: React.FC<StageShellProps> = ({
           {isFullscreen ? (
             <>
               <Minimize2 className="w-3.5 h-3.5" />
-              <span>Exit Full</span>
+              <span>Exit Full (F)</span>
             </>
           ) : (
             <>
               <Maximize2 className="w-3.5 h-3.5" />
-              <span>Fullscreen</span>
+              <span>Smartboard Fullscreen</span>
             </>
           )}
         </button>

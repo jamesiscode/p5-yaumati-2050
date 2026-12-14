@@ -280,6 +280,7 @@ export default function App() {
   const [isNavigatorOpen, setIsNavigatorOpen] = useState<boolean>(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [isRandomiserOpen, setIsRandomiserOpen] = useState<boolean>(false);
+  const [isStageFullscreen, setIsStageFullscreen] = useState<boolean>(false);
   const [confetti, setConfetti] = useState<ConfettiPiece[]>([]);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -534,7 +535,58 @@ export default function App() {
     window.setTimeout(() => setConfetti([]), 2900);
   }, []);
 
-  // Global keyboard shortcuts (arrows, clicker PageUp/PageDown, M, N, R)
+  // Sync native Fullscreen API & browser F11 into stage fullscreen state
+  useEffect(() => {
+    const syncNativeFs = () => {
+      const fsDoc = document as Document & { webkitFullscreenElement?: Element | null };
+      const hasNative = Boolean(fsDoc.fullscreenElement || fsDoc.webkitFullscreenElement);
+      const isF11 =
+        Math.abs(window.innerHeight - window.screen.height) <= 4 &&
+        Math.abs(window.innerWidth - window.screen.width) <= 4;
+      if (hasNative || isF11) {
+        setIsStageFullscreen(true);
+      }
+    };
+    const onFsChange = () => {
+      const fsDoc = document as Document & { webkitFullscreenElement?: Element | null };
+      const hasNative = Boolean(fsDoc.fullscreenElement || fsDoc.webkitFullscreenElement);
+      setIsStageFullscreen(hasNative);
+    };
+    syncNativeFs();
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange);
+    };
+  }, []);
+
+  const toggleStageFullscreen = useCallback(() => {
+    const fsDoc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+    const rootEl = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    };
+    const nextFs = !isStageFullscreen;
+    setIsStageFullscreen(nextFs);
+    if (nextFs) {
+      if (rootEl.requestFullscreen) {
+        rootEl.requestFullscreen().catch(() => {});
+      } else if (rootEl.webkitRequestFullscreen) {
+        rootEl.webkitRequestFullscreen();
+      }
+    } else {
+      if (fsDoc.fullscreenElement && fsDoc.exitFullscreen) {
+        fsDoc.exitFullscreen().catch(() => {});
+      } else if (fsDoc.webkitFullscreenElement && fsDoc.webkitExitFullscreen) {
+        fsDoc.webkitExitFullscreen();
+      }
+    }
+  }, [isStageFullscreen]);
+
+  // Global keyboard shortcuts (arrows, clicker PageUp/PageDown, M, N, R, F)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -551,6 +603,10 @@ export default function App() {
           setIsNavigatorOpen((o) => !o);
         }
       }
+      if ((workspaceView === 'slides' || workspaceView === 'worksheets') && (e.key === 'f' || e.key === 'F')) {
+        e.preventDefault();
+        toggleStageFullscreen();
+      }
       if (e.key === 'n' || e.key === 'N') {
         e.preventDefault();
         setIsDrawerOpen((o) => !o);
@@ -561,11 +617,12 @@ export default function App() {
         setIsNavigatorOpen(false);
         setIsDrawerOpen(false);
         setIsRandomiserOpen(false);
+        setIsStageFullscreen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [workspaceView, goNext, goPrev]);
+  }, [workspaceView, goNext, goPrev, toggleStageFullscreen]);
 
   const handleSkipSlide = () => {
     if (activeSlideList.length <= 1) {
@@ -677,108 +734,115 @@ export default function App() {
     );
   }
 
+  const hideChromeForFullscreen =
+    isStageFullscreen && (workspaceView === 'slides' || workspaceView === 'worksheets');
+
   return (
     <div className="app-shell-root min-h-screen h-screen flex flex-col bg-[#080E1A] text-slate-100 overflow-hidden">
       <ConfettiLayer pieces={confetti} />
 
-      {/* Strict 3-Zone Top Bar */}
-      <header className="no-print h-14 px-6 bg-[#0B1220] border-b border-slate-800 flex items-center justify-between gap-8 shrink-0">
-        <span className="font-display text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0">
-          Yaumati 2050
-        </span>
+      {/* Strict 3-Zone Top Bar (Hidden in edge-to-edge smartboard fullscreen) */}
+      {!hideChromeForFullscreen && (
+        <header className="no-print h-14 px-6 bg-[#0B1220] border-b border-slate-800 flex items-center justify-between gap-8 shrink-0">
+          <span className="font-display text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0">
+            Yaumati 2050
+          </span>
 
-        <nav className="flex items-center gap-6 text-sm font-medium">
-          {(
-            [
-              { id: 'slides', label: 'Slides' },
-              { id: 'worksheets', label: 'Worksheets' },
-              { id: 'monitor', label: 'Live Monitor' },
-              { id: 'resources', label: 'Offline Pack' },
-            ] as { id: AppWorkspaceView; label: string }[]
-          ).map((item) => {
-            const active = workspaceView === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  SoundFX.playClick();
-                  setWorkspaceView(item.id);
-                }}
-                className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 flex items-center gap-1.5 ${
-                  active
-                    ? 'text-white border-sky-400'
-                    : 'text-slate-400 border-transparent hover:text-slate-200'
-                }`}
-              >
-                <span>{item.label}</span>
-                {item.id === 'monitor' && raisedHandCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded bg-rose-500 text-white font-mono text-[10px] font-bold leading-none">
-                    {raisedHandCount}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
+          <nav className="flex items-center gap-6 text-sm font-medium">
+            {(
+              [
+                { id: 'slides', label: 'Slides' },
+                { id: 'worksheets', label: 'Worksheets' },
+                { id: 'monitor', label: 'Live Monitor' },
+                { id: 'resources', label: 'Offline Pack' },
+              ] as { id: AppWorkspaceView; label: string }[]
+            ).map((item) => {
+              const active = workspaceView === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    SoundFX.playClick();
+                    setWorkspaceView(item.id);
+                  }}
+                  className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 flex items-center gap-1.5 ${
+                    active
+                      ? 'text-white border-sky-400'
+                      : 'text-slate-400 border-transparent hover:text-slate-200'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {item.id === 'monitor' && raisedHandCount > 0 && (
+                    <span className="px-1.5 py-0.5 rounded bg-rose-500 text-white font-mono text-[10px] font-bold leading-none">
+                      {raisedHandCount}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
 
-        <button
-          type="button"
-          onClick={() => {
+          <button
+            type="button"
+            onClick={() => {
+              SoundFX.playClick();
+              setIsDrawerOpen((o) => !o);
+            }}
+            className="px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>Teacher Guide</span>
+          </button>
+        </header>
+      )}
+
+      {/* Classroom Utility Strip (Hidden in edge-to-edge smartboard fullscreen) */}
+      {!hideChromeForFullscreen && (
+        <ClassroomUtilityBar
+          classPoints={classPoints}
+          activeClass={activeClass}
+          groupingMode={groupingMode}
+          timerSeconds={timerSeconds}
+          timerRunning={timerRunning}
+          onSelectClass={(cls) => {
             SoundFX.playClick();
-            setIsDrawerOpen((o) => !o);
+            setActiveClass(cls);
           }}
-          className="px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
-        >
-          <BookOpen className="w-3.5 h-3.5" />
-          <span>Teacher Guide</span>
-        </button>
-      </header>
-
-      {/* Classroom Utility Strip */}
-      <ClassroomUtilityBar
-        classPoints={classPoints}
-        activeClass={activeClass}
-        groupingMode={groupingMode}
-        timerSeconds={timerSeconds}
-        timerRunning={timerRunning}
-        onSelectClass={(cls) => {
-          SoundFX.playClick();
-          setActiveClass(cls);
-        }}
-        onChangePoints={(cls, delta) => {
-          if (delta > 0) SoundFX.playSuccess();
-          else SoundFX.playClick();
-          setClassPoints((prev) => ({ ...prev, [cls]: Math.max(0, prev[cls] + delta) }));
-        }}
-        onChangeMode={(mode) => {
-          SoundFX.playClick();
-          setGroupingMode(mode);
-        }}
-        onSetTimerPreset={(sec) => {
-          SoundFX.playClick();
-          setTimerRunning(false);
-          setTimerPreset(sec);
-          setTimerSeconds(sec);
-        }}
-        onToggleTimer={() => {
-          SoundFX.playClick();
-          setTimerRunning((r) => !r);
-        }}
-        onResetTimer={() => {
-          SoundFX.playClick();
-          setTimerRunning(false);
-          setTimerSeconds(timerPreset);
-        }}
-        onAdjustTimer={(delta) => {
-          SoundFX.playClick();
-          setTimerSeconds((s) => Math.max(0, s + delta));
-        }}
-        onOpenRandomiser={() => {
-          SoundFX.playClick();
-          setIsRandomiserOpen(true);
-        }}
-      />
+          onChangePoints={(cls, delta) => {
+            if (delta > 0) SoundFX.playSuccess();
+            else SoundFX.playClick();
+            setClassPoints((prev) => ({ ...prev, [cls]: Math.max(0, prev[cls] + delta) }));
+          }}
+          onChangeMode={(mode) => {
+            SoundFX.playClick();
+            setGroupingMode(mode);
+          }}
+          onSetTimerPreset={(sec) => {
+            SoundFX.playClick();
+            setTimerRunning(false);
+            setTimerPreset(sec);
+            setTimerSeconds(sec);
+          }}
+          onToggleTimer={() => {
+            SoundFX.playClick();
+            setTimerRunning((r) => !r);
+          }}
+          onResetTimer={() => {
+            SoundFX.playClick();
+            setTimerRunning(false);
+            setTimerSeconds(timerPreset);
+          }}
+          onAdjustTimer={(delta) => {
+            SoundFX.playClick();
+            setTimerSeconds((s) => Math.max(0, s + delta));
+          }}
+          onOpenRandomiser={() => {
+            SoundFX.playClick();
+            setIsRandomiserOpen(true);
+          }}
+        />
+      )}
 
       {/* Main Workspace Router */}
       {workspaceView === 'slides' && (
@@ -793,6 +857,11 @@ export default function App() {
           hasNext={hasNext}
           sfxEnabled={sfxEnabled}
           isDrawerOpen={isDrawerOpen}
+          isFullscreen={isStageFullscreen}
+          timerSeconds={timerSeconds}
+          timerRunning={timerRunning}
+          activeClass={activeClass}
+          activeClassPoints={classPoints[activeClass]}
           onSelectLesson={(id) => {
             SoundFX.playClick();
             setActiveLessonId(id);
@@ -802,6 +871,20 @@ export default function App() {
           onOpenNavigator={() => setIsNavigatorOpen(true)}
           onToggleDrawer={() => setIsDrawerOpen((o) => !o)}
           onToggleSfx={() => setSfxEnabled((s) => !s)}
+          onToggleFullscreen={toggleStageFullscreen}
+          onToggleTimer={() => {
+            SoundFX.playClick();
+            setTimerRunning((r) => !r);
+          }}
+          onAddClassPoint={() => {
+            SoundFX.playSuccess();
+            setClassPoints((prev) => ({ ...prev, [activeClass]: prev[activeClass] + 1 }));
+            showToast(`+1 Point to ${activeClass}!`);
+          }}
+          onOpenRandomiser={() => {
+            SoundFX.playClick();
+            setIsRandomiserOpen(true);
+          }}
           onCelebrate={triggerCelebrate}
         >
           <ActiveLessonSlides
@@ -816,6 +899,13 @@ export default function App() {
               setWorkspaceView('worksheets');
             }}
             onCelebrate={triggerCelebrate}
+            onStartTimer={(sec, label) => {
+              SoundFX.playClick();
+              setTimerPreset(sec);
+              setTimerSeconds(sec);
+              setTimerRunning(true);
+              showToast(`Started timer: ${label || `${Math.round(sec / 60)}m`}`);
+            }}
           />
         </StageShell>
       )}
@@ -836,6 +926,8 @@ export default function App() {
           onChangeAnswer={handleWorksheetAnswerChange}
           onBatchReplaceAnswers={handleWorksheetBatchReplace}
           isTeacherView={true}
+          isFullscreen={isStageFullscreen}
+          onToggleFullscreen={toggleStageFullscreen}
           timerSeconds={timerSeconds}
           onBonusCompleted={() => {
             setClassPoints((prev) => ({ ...prev, [activeClass]: prev[activeClass] + 1 }));

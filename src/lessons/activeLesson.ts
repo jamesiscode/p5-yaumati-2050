@@ -12,6 +12,8 @@ export {
   WORKSHEET_SAMPLE_ANSWERS as ACTIVE_WORKSHEET_SAMPLE_ANSWERS,
   YAUMATI_WORKSHEETS as ACTIVE_WORKSHEETS,
   type AnswerValue,
+  type GuidedLine,
+  type GuidedLineSegment,
   type WorksheetAnswers,
   type WorksheetDefinition,
 } from './yaumati-2050/worksheets';

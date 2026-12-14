@@ -3,10 +3,10 @@ import { createPortal } from 'react-dom';
 import {
   Award,
   Check,
-  CheckCircle2,
   Eraser,
-  GripVertical,
   Lock,
+  Maximize2,
+  Minimize2,
   PenTool,
   Printer,
   Sparkles,
@@ -20,8 +20,15 @@ import {
   AnswerValue,
   calculateWorksheetProgress,
   getDetectedWordBankMatches,
+  GuidedLine,
   WorksheetAnswers,
 } from '../lessons/activeLesson';
+import {
+  BrainWeightlifterSvg,
+  SearchGlassSvg,
+  SparkleStarSvg,
+  WordBankCheckSvg,
+} from '../lessons/yaumati-2050/artwork';
 import { generateDemoBlueprintDataUrl, SketchBlueprintPad } from './SketchBlueprintPad';
 import { SoundFX } from './soundFx';
 import {
@@ -50,6 +57,8 @@ interface InteractiveWorksheetViewProps {
   onBatchReplaceAnswers: (next: WorksheetAnswers) => void;
   isTeacherView?: boolean;
   readOnly?: boolean;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
   unlockedSections?: WorksheetSectionKey[];
   bonusGate?: BonusGateMode;
   timerSeconds?: number;
@@ -80,8 +89,6 @@ export const InteractiveWorksheetView: React.FC<InteractiveWorksheetViewProps> =
   onSelectWorksheet,
   schoolName,
   activeClass,
-  studentMode,
-  onChangeStudentMode,
   memberNames,
   onChangeMemberNames,
   track,
@@ -91,6 +98,8 @@ export const InteractiveWorksheetView: React.FC<InteractiveWorksheetViewProps> =
   onBatchReplaceAnswers,
   isTeacherView = true,
   readOnly = false,
+  isFullscreen = false,
+  onToggleFullscreen,
   unlockedSections = ALL_SECTIONS,
   bonusGate = 'auto',
   timerSeconds,
@@ -99,10 +108,9 @@ export const InteractiveWorksheetView: React.FC<InteractiveWorksheetViewProps> =
   onNotify,
 }) => {
   const ws = ACTIVE_WORKSHEETS[worksheetId];
-  const [showKeyCheck, setShowKeyCheck] = useState<boolean>(false);
   const [teacherPreviewBonus, setTeacherPreviewBonus] = useState<boolean>(false);
   const [printMode, setPrintMode] = useState<'none' | 'blank' | 'filled'>('none');
-  const [openSketchIdx, setOpenSketchIdx] = useState<Record<number, boolean>>({});
+  const [ws4View, setWs4View] = useState<'canvas' | 'pitch'>('canvas');
 
   // Unified Pointer-Events drag state for smartboards, tablets, styluses & mice
   const [dragChip, setDragChip] = useState<{
@@ -121,15 +129,12 @@ export const InteractiveWorksheetView: React.FC<InteractiveWorksheetViewProps> =
   const answersRef = useRef<WorksheetAnswers>(answers);
   answersRef.current = answers;
 
-  // Reset per-worksheet UI toggles when switching sheets
   useEffect(() => {
-    setShowKeyCheck(false);
-    setOpenSketchIdx({});
     setDragChip(null);
     dragMetaRef.current = null;
+    setWs4View('canvas');
   }, [worksheetId]);
 
-  // Reset printMode cleanly after browser print dialog closes
   useEffect(() => {
     const onAfterPrint = () => setPrintMode('none');
     window.addEventListener('afterprint', onAfterPrint);
@@ -171,15 +176,13 @@ export const InteractiveWorksheetView: React.FC<InteractiveWorksheetViewProps> =
       sample.ws4_blueprint_img = generateDemoBlueprintDataUrl();
     }
     onBatchReplaceAnswers(sample);
-    setShowKeyCheck(true);
     setTeacherPreviewBonus(true);
-    onNotify?.(`Loaded Teacher Demo sample answers for ${ws.shortLabel}. Click "Wipe Clean" to reset.`);
+    onNotify?.(`Loaded sample answers for ${ws.shortLabel}. Click "Wipe Clean" to reset.`);
   };
 
   const handleWipeClean = () => {
     SoundFX.playClick();
     onBatchReplaceAnswers({});
-    setShowKeyCheck(false);
     setTeacherPreviewBonus(false);
     onNotify?.(`Wiped ${ws.shortLabel} clean — ready for live class!`);
   };
@@ -275,7 +278,6 @@ export const InteractiveWorksheetView: React.FC<InteractiveWorksheetViewProps> =
         if (!meta) return;
 
         if (!meta.active) {
-          // Quick tap (< 7px movement): toggle tick smoothly
           toggleManualWord(meta.word);
         } else {
           const dropField = findDropFieldAt(ev.clientX, ev.clientY) || meta.hoverFieldId;
@@ -307,22 +309,76 @@ export const InteractiveWorksheetView: React.FC<InteractiveWorksheetViewProps> =
   };
 
   const displayVal = (id: string) => (isPrintBlank ? '' : strVal(answers, id));
-  const displayBool = (id: string) => (isPrintBlank ? false : boolVal(answers, id));
 
   const freeText = displayVal(`${ws.id}_challenge_free`);
   const freeWordCount = freeText.trim() ? freeText.trim().split(/\s+/).length : 0;
 
+  const renderInlineFrames = (lines: GuidedLine[]) => (
+    <div className="space-y-3.5">
+      {lines.map((line) => (
+        <div
+          key={line.id}
+          className="flex flex-wrap items-baseline gap-x-1.5 gap-y-2 text-[14.5px] leading-[2] text-slate-950 font-medium"
+        >
+          {line.segments.map((seg, sIdx) =>
+            seg.fieldId ? (
+              isPrintBlank ? (
+                <span
+                  key={sIdx}
+                  className={`inline-block border-b-[1.75px] border-dashed border-slate-700 h-5 ${
+                    seg.widthClass || 'w-44'
+                  }`}
+                />
+              ) : (
+                <input
+                  key={sIdx}
+                  type="text"
+                  data-wb-drop-field={seg.fieldId}
+                  readOnly={readOnly}
+                  value={displayVal(seg.fieldId)}
+                  onChange={(e) => onChangeAnswer(seg.fieldId!, e.target.value)}
+                  placeholder={seg.placeholder}
+                  className={`px-1.5 py-0 text-[14px] font-semibold text-[#1e3a8a] focus:outline-none transition-all border-b-[1.75px] border-dashed bg-transparent ${
+                    dragChip?.hoverFieldId === seg.fieldId
+                      ? 'bg-emerald-100 border-emerald-700 ring-2 ring-emerald-400/50'
+                      : dragChip
+                        ? 'bg-sky-50 border-sky-600'
+                        : 'border-slate-600 focus:border-solid focus:border-[#0f766e] focus:bg-teal-50/40'
+                  } ${seg.widthClass || 'w-44'}`}
+                />
+              )
+            ) : (
+              <span key={sIdx}>{seg.text}</span>
+            ),
+          )}
+        </div>
+      ))}
+    </div>
+  );
+
+  // Build balanced rows for the official 2-column lavender Word Bank table
+  const wordBankRowCount = Math.max(
+    ws.wordBankPairColumns[0].words.length,
+    ws.wordBankPairColumns[1].words.length,
+  );
+
+  const metaNamesValue = displayVal(`${ws.id}_meta_names`) || (isPrintBlank ? '' : memberNames);
+  const metaClassNoValue = displayVal(`${ws.id}_meta_classno`);
+  const metaDateValue = displayVal(`${ws.id}_meta_date`) || (isPrintBlank ? '' : todayStr);
+  const metaGroupValue = displayVal(`${ws.id}_meta_group`);
+
   return (
-    <div className="flex-1 overflow-y-auto bg-[#0B1220] px-4 py-5 print:p-0 print:bg-white print:overflow-visible">
+    <div className="flex-1 overflow-y-auto bg-[#0B1220] px-4 py-4 print:p-0 print:bg-white print:overflow-visible">
       <div
         className={`mx-auto space-y-4 pb-10 print:pb-0 print:space-y-0 ${
-          ws.isLandscapePrint ? 'max-w-[1040px]' : 'max-w-[860px]'
+          isFullscreen ? 'max-w-[1560px]' : 'max-w-[1240px]'
         }`}
       >
-        {/* Interactive Studio Control Toolbar (Hidden when printing) */}
+        {/* ====================================================================
+            ONLINE INTERACTIVE STUDIO BAR (Hidden when printing)
+            ==================================================================== */}
         <div className="no-print rounded-xl bg-[#111C30] border border-slate-800 p-3.5 space-y-3 shadow-lg">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            {/* Worksheet Tabs WS 1–5 */}
             {onSelectWorksheet ? (
               <div className="flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-lg p-1">
                 {WORKSHEET_IDS.map((id) => {
@@ -353,9 +409,8 @@ export const InteractiveWorksheetView: React.FC<InteractiveWorksheetViewProps> =
               </div>
             )}
 
-            {/* Track Switcher (Differentiated Guided vs Challenge) */}
             <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-400 font-medium hidden sm:inline">Track:</span>
+              <span className="text-xs text-slate-400 font-medium hidden sm:inline">Mode:</span>
               <div className="inline-flex items-center bg-slate-900 border border-slate-700 rounded-lg p-0.5 text-xs">
                 <button
                   type="button"
@@ -391,7 +446,6 @@ export const InteractiveWorksheetView: React.FC<InteractiveWorksheetViewProps> =
             </div>
           </div>
 
-          {/* Second Row: Live Progress, Teacher Demo Controls & Dual Print */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-slate-800">
             <div className="flex flex-wrap items-center gap-4 text-xs">
               <div className="flex items-center gap-2">
@@ -415,6 +469,9 @@ export const InteractiveWorksheetView: React.FC<InteractiveWorksheetViewProps> =
                   }`}
                 >
                   {matchedWords.size}/{ws.wordBankTarget}+
+                </span>
+                <span className="text-slate-500 hidden md:inline">
+                  (Tap Word Bank to tick · drag onto any underline!)
                 </span>
               </div>
             </div>
@@ -441,31 +498,13 @@ export const InteractiveWorksheetView: React.FC<InteractiveWorksheetViewProps> =
                 </>
               )}
 
-              {(worksheetId === 'ws1' || worksheetId === 'ws2') && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    SoundFX.playClick();
-                    setShowKeyCheck((s) => !s);
-                  }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer flex items-center gap-1.5 ${
-                    showKeyCheck
-                      ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                      : 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'
-                  }`}
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{showKeyCheck ? 'Hide Check' : 'Check Answers'}</span>
-                </button>
-              )}
-
               <button
                 type="button"
                 onClick={() => handleTriggerPrint('blank')}
                 className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
-                <span>Print Blank</span>
+                <span>Print Blank (A3)</span>
               </button>
               <button
                 type="button"
@@ -473,1194 +512,702 @@ export const InteractiveWorksheetView: React.FC<InteractiveWorksheetViewProps> =
                 className="px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
-                <span>Print Filled</span>
+                <span>Print Filled (A3)</span>
               </button>
+
+              {onToggleFullscreen && (
+                <button
+                  type="button"
+                  onClick={onToggleFullscreen}
+                  title="Smartboard Fullscreen (F)"
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
+                    isFullscreen
+                      ? 'bg-amber-400 text-slate-950'
+                      : 'bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200'
+                  }`}
+                >
+                  {isFullscreen ? (
+                    <>
+                      <Minimize2 className="w-3.5 h-3.5" />
+                      <span>Exit Full (F)</span>
+                    </>
+                  ) : (
+                    <>
+                      <Maximize2 className="w-3.5 h-3.5" />
+                      <span>Smartboard Full</span>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Crisp Paper-White Worksheet Surface (Interactive & Printable) */}
-        <article className="print-sheet rounded-xl bg-white text-slate-900 border-2 border-slate-900 shadow-2xl p-6 sm:p-7 space-y-5 print:border-0 print:rounded-none print:p-2">
-          {/* Worksheet Header */}
-          <header className="border-b-2 border-slate-900 pb-3.5 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 font-semibold">
-              <span>
-                {schoolName} · Primary 5 NET ({ws.headerBadge})
-              </span>
-              <span className="font-mono text-slate-500">{ws.paperLabel}</span>
+        {/* ====================================================================
+            OFFICIAL A3 LANDSCAPE 2x2 WORKSHEET SHEET (Online = Offline Twin)
+            ==================================================================== */}
+        <article className="print-sheet bg-white text-slate-950 rounded-md shadow-2xl px-6 py-5 sm:px-8 sm:py-6 space-y-3.5 print:space-y-2.5">
+          {/* NON-NEGOTIABLE OFFICIAL 3-LINE CENTERED HEADER + STUDENT LINE */}
+          <header className="pb-2.5 border-b-2 border-[#A7CBC7] space-y-2.5 text-center">
+            <div className="space-y-0.5 text-[15px] font-bold leading-snug text-slate-950">
+              <p>{schoolName || 'Yaumati Catholic Primary School'}</p>
+              <p>Primary 5 NET Group Worksheet - Page 1</p>
+              <p>{ws.paperUnitTitle}</p>
             </div>
-            <h1 className="font-display text-2xl font-bold text-slate-950 leading-tight">
-              {ws.title}
-            </h1>
 
-            {/* Student / Pair / Group Meta Box */}
-            <div className="rounded-lg bg-slate-50 border border-slate-300 p-3 text-xs space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3">
-                  <strong className="text-slate-800">Mode:</strong>
-                  {(
-                    [
-                      { id: 'solo', label: 'Individual' },
-                      { id: 'pair', label: 'Pair (A & B)' },
-                      { id: 'group', label: 'Group (A–E)' },
-                    ] as { id: StudentMode; label: string }[]
-                  ).map((m) => {
-                    const checked = !isPrintBlank && studentMode === m.id;
-                    return (
-                      <button
-                        key={m.id}
-                        type="button"
-                        disabled={readOnly || !onChangeStudentMode}
-                        onClick={() => onChangeStudentMode?.(m.id)}
-                        className="inline-flex items-center gap-1.5 text-slate-800 cursor-pointer disabled:cursor-default"
-                      >
-                        <span
-                          className={`w-4 h-4 rounded border flex items-center justify-center text-[10px] font-bold ${
-                            checked
-                              ? 'bg-slate-900 border-slate-900 text-white'
-                              : 'bg-white border-slate-500 text-transparent'
-                          }`}
-                        >
-                          ✓
-                        </span>
-                        <span className={checked ? 'font-bold' : ''}>{m.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="flex items-center gap-4 text-slate-800">
-                  <span>
-                    <strong>Class:</strong>{' '}
-                    <span className="font-mono font-bold underline decoration-slate-400">
-                      {isPrintBlank ? '5____' : activeClass}
-                    </span>
-                  </span>
-                  <span>
-                    <strong>Date:</strong>{' '}
-                    <span className="font-mono">
-                      {isPrintBlank ? '____________' : todayStr}
-                    </span>
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <strong className="text-slate-800 shrink-0">
-                  {studentMode === 'solo'
-                    ? 'Name & Class No.:'
-                    : studentMode === 'pair'
-                      ? 'Pair A & B Names:'
-                      : 'Group A–E Names:'}
-                </strong>
+            {/* Exact Centered Student Info Line */}
+            <div className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1.5 text-[13.5px] font-bold text-slate-950 pt-0.5">
+              <div className="inline-flex items-baseline gap-1.5">
+                <span>Names:</span>
                 {isPrintBlank ? (
-                  <span className="flex-1 border-b border-slate-500 text-slate-400">
-                    &nbsp;
-                  </span>
+                  <span className="inline-block w-64 sm:w-80 border-b-[1.75px] border-dashed border-slate-800 h-4" />
                 ) : (
                   <input
                     type="text"
-                    readOnly={readOnly || !onChangeMemberNames}
-                    value={memberNames}
-                    onChange={(e) => onChangeMemberNames?.(e.target.value)}
-                    placeholder={
-                      studentMode === 'solo'
-                        ? 'e.g. Chan Siu Ming (12)'
-                        : studentMode === 'pair'
-                          ? 'A: Amy (4)   B: Ben (15)'
-                          : 'A: Amy  B: Ben  C: Chloe  D: David  E: Eva'
-                    }
-                    className="flex-1 min-w-[220px] bg-white border-b border-slate-400 focus:border-sky-600 focus:outline-none px-1.5 py-0.5 text-slate-900 font-medium"
+                    readOnly={readOnly}
+                    value={metaNamesValue}
+                    onChange={(e) => {
+                      if (onChangeMemberNames) onChangeMemberNames(e.target.value);
+                      onChangeAnswer(`${ws.id}_meta_names`, e.target.value);
+                    }}
+                    placeholder="e.g. Amy, Ben, Chloe, David"
+                    className="w-60 sm:w-72 border-b-[1.75px] border-dashed border-slate-700 focus:border-solid focus:border-[#0f766e] bg-transparent px-1 py-0 text-center text-[13px] font-semibold text-[#1e3a8a] focus:outline-none"
+                  />
+                )}
+              </div>
+
+              <div className="inline-flex items-baseline gap-1">
+                <span>Class:</span>
+                {isPrintBlank ? (
+                  <>
+                    <span className="inline-block w-14 border-b-[1.75px] border-dashed border-slate-800 h-4" />
+                    <span>( &nbsp; )</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="inline-block w-12 border-b-[1.75px] border-dashed border-slate-700 text-center text-[13px] font-semibold text-[#1e3a8a]">
+                      {activeClass}
+                    </span>
+                    <span>(</span>
+                    <input
+                      type="text"
+                      readOnly={readOnly}
+                      value={metaClassNoValue}
+                      onChange={(e) => onChangeAnswer(`${ws.id}_meta_classno`, e.target.value)}
+                      placeholder="no"
+                      className="w-7 text-center bg-transparent text-[13px] font-semibold text-[#1e3a8a] focus:outline-none"
+                    />
+                    <span>)</span>
+                  </>
+                )}
+              </div>
+
+              <div className="inline-flex items-baseline gap-1">
+                <span>Date:</span>
+                {isPrintBlank ? (
+                  <span className="inline-block w-28 border-b-[1.75px] border-dashed border-slate-800 h-4" />
+                ) : (
+                  <input
+                    type="text"
+                    readOnly={readOnly}
+                    value={metaDateValue}
+                    onChange={(e) => onChangeAnswer(`${ws.id}_meta_date`, e.target.value)}
+                    className="w-24 border-b-[1.75px] border-dashed border-slate-700 focus:border-solid focus:border-[#0f766e] bg-transparent text-center text-[13px] font-semibold text-[#1e3a8a] focus:outline-none"
+                  />
+                )}
+              </div>
+
+              <div className="inline-flex items-baseline gap-1">
+                <span>Group:</span>
+                {isPrintBlank ? (
+                  <span className="inline-block w-24 border-b-[1.75px] border-dashed border-slate-800 h-4" />
+                ) : (
+                  <input
+                    type="text"
+                    readOnly={readOnly}
+                    value={metaGroupValue}
+                    onChange={(e) => onChangeAnswer(`${ws.id}_meta_group`, e.target.value)}
+                    placeholder="Group A"
+                    className="w-24 border-b-[1.75px] border-dashed border-slate-700 focus:border-solid focus:border-[#0f766e] bg-transparent text-center text-[13px] font-semibold text-[#1e3a8a] focus:outline-none"
                   />
                 )}
               </div>
             </div>
           </header>
 
-          {/* SECTION 1: SPARK */}
-          <section className="space-y-2.5">
-            <div className="flex items-center justify-between gap-2 bg-slate-900 text-white px-3 py-1.5 rounded-md">
-              <h2 className="font-display text-sm font-bold">{ws.sparkTitle}</h2>
-              {!isSectionOpen('spark') && (
-                <span className="text-[11px] font-mono text-amber-300 flex items-center gap-1">
-                  <Lock className="w-3 h-3" /> Locked by teacher
-                </span>
-              )}
-            </div>
-
-            {!isSectionOpen('spark') ? (
-              <div className="rounded-lg border border-slate-300 bg-slate-100 p-4 text-xs text-slate-600 flex items-center gap-2">
-                <Lock className="w-4 h-4 text-slate-500" />
-                <span>Waiting for your teacher to unlock Section 1 (SPARK).</span>
+          {/* ====================================================================
+              2 x 2 QUADRANT GRID (SPARK | DISCOVER / BIG CHALLENGE | WORD BANK)
+              ==================================================================== */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-4 print:grid-cols-2 print:gap-x-5 print:gap-y-3">
+            {/* QUADRANT 1 (Top-Left): SPARK */}
+            <section className="flex flex-col space-y-1.5 print-avoid-break">
+              <div className="flex items-center gap-2 min-h-[38px]">
+                <SparkleStarSvg className="w-8 h-8 shrink-0" />
+                <h2 className="text-[14px] font-bold leading-snug text-slate-950">
+                  <span>SPARK: </span>
+                  <span>{ws.sparkInstruction}</span>
+                </h2>
               </div>
-            ) : (
-              <>
-                <p className="text-xs text-slate-600 no-print">{ws.sparkInstruction}</p>
 
-                {/* WS 1 SPARK: 3 Place cards + optional mini sketch */}
-                {worksheetId === 'ws1' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {[1, 2, 3].map((num) => {
-                      const fieldId = `ws1_spark_${num}`;
-                      const sketchId = `ws1_spark_sketch_${num}`;
-                      const sketchVal = displayVal(sketchId);
-                      const isSketchOpen = !!openSketchIdx[num] || !!sketchVal;
-                      return (
-                        <div
-                          key={num}
-                          className="rounded-lg border border-slate-400 bg-slate-50/70 p-2.5 space-y-2"
-                        >
-                          <div className="flex items-center justify-between gap-1">
-                            <label
-                              htmlFor={fieldId}
-                              className="text-xs font-bold text-slate-800"
-                            >
-                              Place {num}:
-                            </label>
-                            {!readOnly && !isPrintBlank && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setOpenSketchIdx((prev) => ({
-                                    ...prev,
-                                    [num]: !prev[num],
-                                  }))
-                                }
-                                className="no-print text-[11px] font-semibold text-sky-700 hover:text-sky-900 flex items-center gap-1 cursor-pointer"
-                              >
-                                <PenTool className="w-3 h-3" />
-                                <span>{isSketchOpen ? 'Hide Sketch' : 'Sketch'}</span>
-                              </button>
-                            )}
-                          </div>
-                          {isPrintBlank ? (
-                            <div className="h-16 border-b border-dashed border-slate-400" />
-                          ) : (
-                            <input
-                              id={fieldId}
-                              type="text"
-                              readOnly={readOnly}
-                              value={displayVal(fieldId)}
-                              onChange={(e) => onChangeAnswer(fieldId, e.target.value)}
-                              placeholder={`e.g. ${
-                                num === 1
-                                  ? 'MTR Station'
-                                  : num === 2
-                                    ? 'Tin Hau Temple'
-                                    : 'Fruit Market'
+              {!isSectionOpen('spark') ? (
+                <div className="flex-1 min-h-[250px] rounded-xl border-[2.5px] border-[#6BA39E] bg-slate-50 flex items-center justify-center p-4 text-xs text-slate-600 gap-2">
+                  <Lock className="w-4 h-4" />
+                  <span>Waiting for teacher to unlock SPARK.</span>
+                </div>
+              ) : (
+                <div className="flex-1 min-h-[250px] rounded-xl border-[2.5px] border-[#6BA39E] bg-white p-4 flex flex-col justify-evenly">
+                  {renderInlineFrames(ws.sparkLines)}
+                </div>
+              )}
+            </section>
+
+            {/* QUADRANT 2 (Top-Right): DISCOVER */}
+            <section className="flex flex-col space-y-1.5 print-avoid-break">
+              <div className="flex items-center gap-2 min-h-[38px]">
+                <SearchGlassSvg className="w-8 h-8 shrink-0" />
+                <h2 className="text-[14px] font-bold leading-snug text-slate-950">
+                  <span>DISCOVER: </span>
+                  <span>{ws.discoverInstruction}</span>
+                </h2>
+              </div>
+
+              {!isSectionOpen('discover') ? (
+                <div className="flex-1 min-h-[250px] rounded-xl border-[2.5px] border-[#6BA39E] bg-slate-50 flex items-center justify-center p-4 text-xs text-slate-600 gap-2">
+                  <Lock className="w-4 h-4" />
+                  <span>Waiting for teacher to unlock DISCOVER.</span>
+                </div>
+              ) : (
+                <div className="flex-1 min-h-[250px] rounded-xl border-[2.5px] border-[#6BA39E] bg-white p-4 flex flex-col justify-between gap-3">
+                  {/* Pattern A (PDF #4): 4 Connected Teal Node Boxes + Summary Line */}
+                  {ws.discoverMode === 'nodes4' && ws.discoverNodes && (
+                    <>
+                      <div className="flex items-center justify-between my-auto py-2">
+                        {ws.discoverNodes.map((node, idx) => (
+                          <React.Fragment key={node.id}>
+                            <div
+                              data-wb-drop-field={node.id}
+                              className={`flex-1 h-[126px] rounded-2xl border-[3.5px] bg-white p-2 flex flex-col justify-between transition-all ${
+                                dragChip?.hoverFieldId === node.id
+                                  ? 'border-emerald-600 bg-emerald-50 ring-2 ring-emerald-400/50'
+                                  : 'border-[#6BA39E]'
                               }`}
-                              className="w-full bg-white border border-slate-300 rounded px-2 py-1.5 text-sm text-slate-900 focus:border-sky-600 focus:outline-none"
-                            />
-                          )}
-                          {isSketchOpen && !isPrintBlank && (
-                            <SketchBlueprintPad
-                              variant="mini"
-                              value={sketchVal}
-                              readOnly={readOnly}
-                              onChange={(img) => onChangeAnswer(sketchId, img)}
-                            />
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* WS 2 SPARK: 2 Stars & 1 Problem */}
-                {worksheetId === 'ws2' && (
-                  <div className="space-y-2">
-                    {[
-                      {
-                        id: 'ws2_spark_1',
-                        label: 'Star 1 (Great feature today):',
-                        placeholder: 'e.g. Convenient MTR station and buses',
-                      },
-                      {
-                        id: 'ws2_spark_2',
-                        label: 'Star 2 (Great feature today):',
-                        placeholder: 'e.g. Shaded benches and trees near Temple Square',
-                      },
-                      {
-                        id: 'ws2_spark_3',
-                        label: '1 Street Problem to Fix:',
-                        placeholder: 'e.g. Narrow pavements blocked by boxes',
-                      },
-                    ].map((row) => (
-                      <div key={row.id} className="flex flex-wrap sm:flex-nowrap items-center gap-2">
-                        <label
-                          htmlFor={row.id}
-                          className="text-xs font-bold text-slate-800 sm:w-52 shrink-0"
-                        >
-                          {row.label}
-                        </label>
-                        {isPrintBlank ? (
-                          <div className="flex-1 border-b border-slate-500 h-6" />
-                        ) : (
-                          <input
-                            id={row.id}
-                            type="text"
-                            readOnly={readOnly}
-                            value={displayVal(row.id)}
-                            onChange={(e) => onChangeAnswer(row.id, e.target.value)}
-                            placeholder={row.placeholder}
-                            className="flex-1 bg-slate-50 border-b-2 border-slate-300 focus:border-sky-600 focus:bg-white focus:outline-none px-2 py-1 text-sm text-slate-900"
-                          />
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* WS 3 SPARK: 3 Groups of Neighbours */}
-                {worksheetId === 'ws3' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {[1, 2, 3].map((num) => {
-                      const id = `ws3_spark_${num}`;
-                      return (
-                        <div key={id} className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-slate-700">{num}.</span>
-                          {isPrintBlank ? (
-                            <div className="flex-1 border-b border-slate-500 h-6" />
-                          ) : (
-                            <input
-                              type="text"
-                              readOnly={readOnly}
-                              value={displayVal(id)}
-                              onChange={(e) => onChangeAnswer(id, e.target.value)}
-                              placeholder={
-                                num === 1
-                                  ? 'Elderly residents'
-                                  : num === 2
-                                    ? 'Wheelchair users'
-                                    : 'Young students'
-                              }
-                              className="flex-1 bg-slate-50 border-b-2 border-slate-300 focus:border-sky-600 focus:bg-white focus:outline-none px-2 py-1 text-sm text-slate-900"
-                            />
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* WS 4 SPARK: 3 Futuristic Wishes */}
-                {worksheetId === 'ws4' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {[1, 2, 3].map((num) => {
-                      const id = `ws4_spark_${num}`;
-                      return (
-                        <div key={id} className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-sky-700">{num}.</span>
-                          {isPrintBlank ? (
-                            <div className="flex-1 border-b border-slate-500 h-6" />
-                          ) : (
-                            <input
-                              type="text"
-                              readOnly={readOnly}
-                              value={displayVal(id)}
-                              onChange={(e) => onChangeAnswer(id, e.target.value)}
-                              placeholder={
-                                num === 1
-                                  ? 'Solar rooftop gardens'
-                                  : num === 2
-                                    ? 'Quiet pedestrian streets'
-                                    : 'Step-free elevators'
-                              }
-                              className="flex-1 bg-slate-50 border-b-2 border-slate-300 focus:border-sky-600 focus:bg-white focus:outline-none px-2 py-1 text-sm text-slate-900"
-                            />
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* WS 5 SPARK: 60-Second Presenter Checklist */}
-                {worksheetId === 'ws5' && ws.ws5Checklist && (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    {ws.ws5Checklist.map((item) => {
-                      const checked = displayBool(item.id);
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          disabled={readOnly || isPrintBlank}
-                          onClick={() => {
-                            SoundFX.playClick();
-                            onChangeAnswer(item.id, !checked);
-                          }}
-                          className={`text-left rounded-lg border p-3 flex items-start gap-2.5 transition-colors cursor-pointer disabled:cursor-default ${
-                            checked
-                              ? 'bg-emerald-50 border-emerald-500 text-slate-900'
-                              : 'bg-slate-50 border-slate-300 text-slate-800 hover:border-slate-500'
-                          }`}
-                        >
-                          <span
-                            className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
-                              checked
-                                ? 'bg-emerald-600 border-emerald-600 text-white'
-                                : 'bg-white border-slate-500'
-                            }`}
-                          >
-                            {checked && <Check className="w-3 h-3" />}
-                          </span>
-                          <span className="text-xs leading-snug">
-                            <strong>{item.bold}</strong> {item.rest}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </>
-            )}
-          </section>
-
-          {/* SECTION 2: DISCOVER */}
-          <section className="space-y-3">
-            <div className="flex items-center justify-between gap-2 bg-slate-900 text-white px-3 py-1.5 rounded-md">
-              <h2 className="font-display text-sm font-bold">{ws.discoverTitle}</h2>
-              {!isSectionOpen('discover') && (
-                <span className="text-[11px] font-mono text-amber-300 flex items-center gap-1">
-                  <Lock className="w-3 h-3" /> Locked by teacher
-                </span>
-              )}
-            </div>
-
-            {!isSectionOpen('discover') ? (
-              <div className="rounded-lg border border-slate-300 bg-slate-100 p-4 text-xs text-slate-600 flex items-center gap-2">
-                <Lock className="w-4 h-4 text-slate-500" />
-                <span>Waiting for your teacher to unlock Section 2 (DISCOVER).</span>
-              </div>
-            ) : (
-              <>
-                {/* WS 1 DISCOVER: Cloze + True/False */}
-                {worksheetId === 'ws1' && ws.ws1Cloze && ws.ws1TrueFalse && (
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <p className="text-xs font-bold text-slate-800">
-                        Part A: Fill in the missing letters to name each Old Yaumati landmark
-                      </p>
-                      <div className="space-y-2">
-                        {ws.ws1Cloze.map((item, idx) => {
-                          const val = displayVal(item.id);
-                          const isCorrect =
-                            val.trim().toLowerCase() === item.answer.toLowerCase();
-                          return (
-                            <div
-                              key={item.id}
-                              className="flex flex-wrap items-center gap-2 text-sm text-slate-800"
                             >
-                              <span className="font-mono text-xs font-bold text-slate-600">
-                                {idx + 1}.
-                              </span>
-                              <code className="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-bold text-slate-900">
-                                {item.masked}
-                              </code>
-                              {item.prefix && <span className="font-semibold">{item.prefix}</span>}
-                              {isPrintBlank ? (
-                                <span className="inline-block w-40 border-b border-slate-500 h-5" />
-                              ) : (
-                                <input
-                                  type="text"
-                                  readOnly={readOnly}
-                                  value={val}
-                                  onChange={(e) => onChangeAnswer(item.id, e.target.value)}
-                                  placeholder="Type full word..."
-                                  className={`w-44 px-2 py-0.5 rounded border text-sm font-semibold focus:outline-none ${
-                                    showKeyCheck && val.trim()
-                                      ? isCorrect
-                                        ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
-                                        : 'bg-amber-50 border-amber-500 text-amber-900'
-                                      : 'bg-slate-50 border-slate-300 focus:border-sky-600 focus:bg-white'
-                                  }`}
-                                />
-                              )}
-                              <span className="text-xs italic text-slate-600">({item.hint})</span>
-                              {showKeyCheck && !isPrintBlank && !isCorrect && (
-                                <span className="no-print text-[11px] font-mono font-semibold text-amber-700">
-                                  Key: {item.answer}
+                              <div className="no-print text-center leading-tight">
+                                <span className="block text-[10px] font-bold text-[#3f7570]">
+                                  {node.label}
                                 </span>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <div className="space-y-2 pt-2 border-t border-slate-200">
-                      <p className="text-xs font-bold text-slate-800">
-                        Part B: Choose True or False
-                      </p>
-                      <div className="space-y-2">
-                        {ws.ws1TrueFalse.map((item, idx) => {
-                          const selected = displayVal(item.id);
-                          return (
-                            <div
-                              key={item.id}
-                              className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2"
-                            >
-                              <span className="text-sm text-slate-800">
-                                <strong>{idx + 1}.</strong> {item.statement}
-                              </span>
-                              <div className="flex items-center gap-1.5 shrink-0">
-                                {(['True', 'False'] as const).map((opt) => {
-                                  const active = selected === opt;
-                                  const isRightChoice = opt === item.correct;
-                                  return (
-                                    <button
-                                      key={opt}
-                                      type="button"
-                                      disabled={readOnly || isPrintBlank}
-                                      onClick={() => {
-                                        SoundFX.playClick();
-                                        onChangeAnswer(item.id, opt);
-                                      }}
-                                      className={`px-3 py-1 rounded text-xs font-bold border transition-colors cursor-pointer disabled:cursor-default ${
-                                        active
-                                          ? showKeyCheck
-                                            ? isRightChoice
-                                              ? 'bg-emerald-600 border-emerald-700 text-white'
-                                              : 'bg-rose-600 border-rose-700 text-white'
-                                            : 'bg-slate-900 border-slate-900 text-white'
-                                          : 'bg-white border-slate-300 text-slate-700 hover:border-slate-500'
-                                      }`}
-                                    >
-                                      {opt}
-                                    </button>
-                                  );
-                                })}
+                                {node.clue && (
+                                  <span className="block text-[9.5px] text-slate-500">
+                                    {node.clue}
+                                  </span>
+                                )}
                               </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                )}
 
-                {/* WS 2 DISCOVER: Past vs Present Table + Street Fairness Audit */}
-                {worksheetId === 'ws2' && ws.ws2Comparison && ws.ws2Fairness && (
-                  <div className="space-y-4">
-                    <div className="overflow-x-auto">
-                      <table className="w-full border-collapse text-xs sm:text-sm">
-                        <thead>
-                          <tr className="bg-slate-100 text-slate-900">
-                            <th className="border border-slate-400 p-2 text-left w-[18%]">Topic</th>
-                            <th className="border border-slate-400 p-2 text-left w-[41%]">
-                              In the Past (There was / were...)
-                            </th>
-                            <th className="border border-slate-400 p-2 text-left w-[41%]">
-                              Today (Now, there is / are...)
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {ws.ws2Comparison.map((row) => (
-                            <tr key={row.topic} className="align-top">
-                              <td className="border border-slate-400 p-2 font-bold text-slate-900">
-                                {row.topic}
-                              </td>
-                              <td className="border border-slate-400 p-2">
-                                <span className="text-xs text-slate-600 block mb-1">
-                                  {row.pastPrefix}
-                                </span>
-                                {isPrintBlank ? (
-                                  <div className="h-6 border-b border-slate-400" />
-                                ) : (
-                                  <input
-                                    type="text"
-                                    readOnly={readOnly}
-                                    value={displayVal(row.pastId)}
-                                    onChange={(e) => onChangeAnswer(row.pastId, e.target.value)}
-                                    placeholder={row.pastPlaceholder}
-                                    className="w-full bg-slate-50 border-b border-slate-300 focus:border-sky-600 focus:bg-white focus:outline-none px-1.5 py-0.5 text-sm text-slate-900"
-                                  />
-                                )}
-                              </td>
-                              <td className="border border-slate-400 p-2">
-                                <span className="text-xs text-slate-600 block mb-1">
-                                  {row.presentPrefix}
-                                </span>
-                                {isPrintBlank ? (
-                                  <div className="h-6 border-b border-slate-400" />
-                                ) : (
-                                  <input
-                                    type="text"
-                                    readOnly={readOnly}
-                                    value={displayVal(row.presentId)}
-                                    onChange={(e) => onChangeAnswer(row.presentId, e.target.value)}
-                                    placeholder={row.presentPlaceholder}
-                                    className="w-full bg-slate-50 border-b border-slate-300 focus:border-sky-600 focus:bg-white focus:outline-none px-1.5 py-0.5 text-sm text-slate-900"
-                                  />
-                                )}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-
-                    <div className="space-y-2">
-                      <p className="text-xs font-bold text-slate-800">
-                        Part B — Street Fairness Audit: Rate each Yaumati scene
-                      </p>
-                      {ws.ws2Fairness.map((item) => {
-                        const selected = displayVal(item.id);
-                        return (
-                          <div
-                            key={item.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2"
-                          >
-                            <span className="text-sm text-slate-800">{item.scene}</span>
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              {(['Fair & Safe', 'Needs Improvement'] as const).map((opt) => {
-                                const active = selected === opt;
-                                const isRight = opt === item.correct;
-                                return (
-                                  <button
-                                    key={opt}
-                                    type="button"
-                                    disabled={readOnly || isPrintBlank}
-                                    onClick={() => {
-                                      SoundFX.playClick();
-                                      onChangeAnswer(item.id, opt);
-                                    }}
-                                    className={`px-2.5 py-1 rounded text-xs font-semibold border transition-colors cursor-pointer disabled:cursor-default ${
-                                      active
-                                        ? showKeyCheck
-                                          ? isRight
-                                            ? 'bg-emerald-600 border-emerald-700 text-white'
-                                            : 'bg-rose-600 border-rose-700 text-white'
-                                          : 'bg-slate-900 border-slate-900 text-white'
-                                        : 'bg-white border-slate-300 text-slate-700 hover:border-slate-500'
-                                    }`}
-                                  >
-                                    {opt}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {/* WS 3 DISCOVER: Community Voices Table */}
-                {worksheetId === 'ws3' && ws.ws3Voices && (
-                  <div className="overflow-x-auto">
-                    <table className="w-full border-collapse text-xs sm:text-sm">
-                      <thead>
-                        <tr className="bg-slate-100 text-slate-900">
-                          <th className="border border-slate-400 p-2 text-left w-[24%]">
-                            Neighbour Voice
-                          </th>
-                          <th className="border border-slate-400 p-2 text-left w-[36%]">
-                            Daily Problem in Yaumati
-                          </th>
-                          <th className="border border-slate-400 p-2 text-left w-[40%]">
-                            What We Should Do (should / can)
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {ws.ws3Voices.map((row) => (
-                          <tr key={row.id} className="align-top">
-                            <td className="border border-slate-400 p-2">
-                              <strong className="block text-slate-950">{row.name}</strong>
-                              <span className="text-xs italic text-slate-600">{row.role}</span>
-                            </td>
-                            <td className="border border-slate-400 p-2 text-slate-800">
-                              {row.problem}
-                            </td>
-                            <td className="border border-slate-400 p-2">
-                              <span className="text-xs font-semibold text-sky-800 block mb-1">
-                                {row.starter}...
-                              </span>
                               {isPrintBlank ? (
-                                <div className="h-7 border-b border-slate-400" />
+                                <div className="flex-1 flex flex-col items-center justify-end pb-1">
+                                  <span className="text-[9.5px] font-semibold text-slate-400">
+                                    {node.label}
+                                  </span>
+                                </div>
                               ) : (
-                                <input
-                                  type="text"
+                                <textarea
+                                  rows={3}
+                                  data-wb-drop-field={node.id}
                                   readOnly={readOnly}
-                                  value={displayVal(row.id)}
-                                  onChange={(e) => onChangeAnswer(row.id, e.target.value)}
-                                  placeholder={row.placeholder}
-                                  className="w-full bg-slate-50 border-b border-slate-300 focus:border-sky-600 focus:bg-white focus:outline-none px-1.5 py-1 text-sm text-slate-900"
+                                  value={displayVal(node.id)}
+                                  onChange={(e) => onChangeAnswer(node.id, e.target.value)}
+                                  placeholder={node.placeholder}
+                                  className="w-full flex-1 resize-none bg-transparent text-center text-[12.5px] font-semibold text-[#1e3a8a] leading-snug focus:outline-none placeholder:text-slate-400/80"
                                 />
                               )}
-                            </td>
-                          </tr>
+                            </div>
+
+                            {idx < ws.discoverNodes!.length - 1 && (
+                              <div className="w-3 sm:w-4 h-[4px] bg-[#6BA39E] shrink-0" />
+                            )}
+                          </React.Fragment>
                         ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-
-                {/* WS 4 DISCOVER: Target Spot + Blueprint Canvas + 3 First Conditionals */}
-                {worksheetId === 'ws4' && ws.ws4Spots && ws.ws4Conditionals && (
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <strong className="text-slate-900">Target Spot:</strong>
-                      {ws.ws4Spots.map((spot) => {
-                        const active = displayVal('ws4_spot') === spot;
-                        return (
-                          <button
-                            key={spot}
-                            type="button"
-                            disabled={readOnly || isPrintBlank}
-                            onClick={() => {
-                              SoundFX.playClick();
-                              onChangeAnswer('ws4_spot', spot);
-                            }}
-                            className={`px-3 py-1 rounded-md border font-semibold transition-colors cursor-pointer disabled:cursor-default ${
-                              active
-                                ? 'bg-sky-600 border-sky-700 text-white'
-                                : 'bg-slate-50 border-slate-300 text-slate-800 hover:border-sky-400'
-                            }`}
-                          >
-                            {spot}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                      <div className="lg:col-span-7">
-                        <SketchBlueprintPad
-                          variant="blueprint"
-                          value={displayVal('ws4_blueprint_img')}
-                          onChange={(img) => onChangeAnswer('ws4_blueprint_img', img)}
-                          readOnly={readOnly}
-                          printBlank={isPrintBlank}
-                          spotLabel={displayVal('ws4_spot') || undefined}
-                        />
                       </div>
 
-                      <div className="lg:col-span-5 space-y-3">
-                        {ws.ws4Conditionals.map((cond) => (
+                      {ws.discoverSummaryLine && (
+                        <div className="pt-1">
+                          {renderInlineFrames([ws.discoverSummaryLine])}
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {/* Pattern B (WS5 Showcase): 2 Structured Peer Feedback Boxes */}
+                  {ws.discoverMode === 'feedback2' && (
+                    <div className="flex-1 flex flex-col justify-evenly gap-2.5">
+                      {[1, 2].map((num) => {
+                        const whoId = `ws5_fb${num}_who`;
+                        const ideaId = `ws5_fb${num}_idea`;
+                        const helpId = `ws5_fb${num}_help`;
+                        return (
                           <div
-                            key={cond.id}
-                            className="rounded-lg border border-slate-300 bg-slate-50/80 p-3 space-y-1.5"
+                            key={num}
+                            className="rounded-lg border border-[#A7CBC7] bg-slate-50/40 print:bg-white p-2.5 space-y-1.5 text-[13.5px]"
                           >
-                            <p className="text-xs font-bold text-slate-900">{cond.label}</p>
-                            <div className="flex items-center gap-1.5 text-xs">
-                              <span className="font-semibold text-sky-800 shrink-0">
-                                {cond.ifPrefix}
-                              </span>
+                            <div className="flex flex-wrap items-baseline gap-1.5 font-semibold text-slate-950">
+                              <span>Feedback {num} — Group / Name:</span>
                               {isPrintBlank ? (
-                                <span className="flex-1 border-b border-slate-500 h-5" />
+                                <span className="w-40 border-b-[1.5px] border-dashed border-slate-700 h-4" />
                               ) : (
                                 <input
                                   type="text"
+                                  data-wb-drop-field={whoId}
                                   readOnly={readOnly}
-                                  value={displayVal(cond.ifFieldId)}
-                                  onChange={(e) => onChangeAnswer(cond.ifFieldId, e.target.value)}
-                                  placeholder={cond.ifPlaceholder}
-                                  className="flex-1 bg-white border-b border-slate-300 focus:border-sky-600 focus:outline-none px-1.5 py-0.5 text-xs text-slate-900"
+                                  value={displayVal(whoId)}
+                                  onChange={(e) => onChangeAnswer(whoId, e.target.value)}
+                                  placeholder={`Group ${num + 1}`}
+                                  className="w-44 border-b-[1.5px] border-dashed border-slate-600 bg-transparent px-1 text-[13px] font-semibold text-[#1e3a8a] focus:outline-none"
                                 />
                               )}
-                              <span>,</span>
                             </div>
-                            <div className="flex items-center gap-1.5 text-xs">
-                              <span className="font-semibold text-emerald-800 shrink-0">then</span>
+
+                            <div className="flex flex-wrap items-baseline gap-1.5 text-[13px] text-slate-900">
+                              <span>We like their idea to build</span>
                               {isPrintBlank ? (
-                                <span className="flex-1 border-b border-slate-500 h-5" />
+                                <span className="flex-1 min-w-[140px] border-b-[1.5px] border-dashed border-slate-700 h-4" />
                               ) : (
                                 <input
                                   type="text"
+                                  data-wb-drop-field={ideaId}
                                   readOnly={readOnly}
-                                  value={displayVal(cond.thenFieldId)}
-                                  onChange={(e) => onChangeAnswer(cond.thenFieldId, e.target.value)}
-                                  placeholder={cond.thenPlaceholder}
-                                  className="flex-1 bg-white border-b border-slate-300 focus:border-emerald-600 focus:outline-none px-1.5 py-0.5 text-xs text-slate-900"
+                                  value={displayVal(ideaId)}
+                                  onChange={(e) => onChangeAnswer(ideaId, e.target.value)}
+                                  placeholder="solar street lights & wide ramps"
+                                  className="flex-1 min-w-[160px] border-b-[1.5px] border-dashed border-slate-600 bg-transparent px-1 text-[13px] font-semibold text-[#1e3a8a] focus:outline-none"
+                                />
+                              )}
+                            </div>
+
+                            <div className="flex flex-wrap items-baseline gap-1.5 text-[13px] text-slate-900">
+                              <span>because it will help</span>
+                              {isPrintBlank ? (
+                                <span className="flex-1 min-w-[140px] border-b-[1.5px] border-dashed border-slate-700 h-4" />
+                              ) : (
+                                <input
+                                  type="text"
+                                  data-wb-drop-field={helpId}
+                                  readOnly={readOnly}
+                                  value={displayVal(helpId)}
+                                  onChange={(e) => onChangeAnswer(helpId, e.target.value)}
+                                  placeholder="elderly neighbours stay cool and safe"
+                                  className="flex-1 min-w-[160px] border-b-[1.5px] border-dashed border-slate-600 bg-transparent px-1 text-[13px] font-semibold text-[#1e3a8a] focus:outline-none"
                                 />
                               )}
                               <span>.</span>
                             </div>
                           </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* WS 5 DISCOVER: 2 Structured Peer Feedback Boxes */}
-                {worksheetId === 'ws5' && (
-                  <div className="space-y-3">
-                    <p className="text-xs text-slate-600">
-                      Listen to <strong>2 other presentations</strong> and write constructive peer
-                      feedback:
-                    </p>
-                    {[1, 2].map((num) => {
-                      const whoId = `ws5_fb${num}_who`;
-                      const ideaId = `ws5_fb${num}_idea`;
-                      const helpId = `ws5_fb${num}_help`;
-                      return (
-                        <div
-                          key={num}
-                          className="rounded-lg border border-slate-400 bg-slate-50 p-3.5 space-y-2 text-sm"
-                        >
-                          <div className="flex flex-wrap items-center gap-2">
-                            <strong className="text-xs font-bold text-slate-900">
-                              Feedback {num} — Presenter / Group:
-                            </strong>
-                            {isPrintBlank ? (
-                              <span className="w-40 border-b border-slate-500 h-5" />
-                            ) : (
-                              <input
-                                type="text"
-                                readOnly={readOnly}
-                                value={displayVal(whoId)}
-                                onChange={(e) => onChangeAnswer(whoId, e.target.value)}
-                                placeholder={`e.g. Group ${num + 1}`}
-                                className="w-52 bg-white border-b border-slate-300 focus:border-sky-600 focus:outline-none px-2 py-0.5 text-xs font-semibold text-slate-900"
-                              />
-                            )}
-                          </div>
-                          <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
-                            <span>We like their idea to build</span>
-                            {isPrintBlank ? (
-                              <span className="flex-1 border-b border-slate-500 h-5" />
-                            ) : (
-                              <input
-                                type="text"
-                                readOnly={readOnly}
-                                value={displayVal(ideaId)}
-                                onChange={(e) => onChangeAnswer(ideaId, e.target.value)}
-                                placeholder="e.g. a solar-lit pedestrian zone near Temple Street"
-                                className="flex-1 min-w-[200px] bg-white border-b border-slate-300 focus:border-sky-600 focus:outline-none px-2 py-0.5 text-slate-900"
-                              />
-                            )}
-                          </div>
-                          <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
-                            <span>because it will help</span>
-                            {isPrintBlank ? (
-                              <span className="flex-1 border-b border-slate-500 h-5" />
-                            ) : (
-                              <input
-                                type="text"
-                                readOnly={readOnly}
-                                value={displayVal(helpId)}
-                                onChange={(e) => onChangeAnswer(helpId, e.target.value)}
-                                placeholder="e.g. elderly neighbours walk safely in cool shade"
-                                className="flex-1 min-w-[200px] bg-white border-b border-slate-300 focus:border-sky-600 focus:outline-none px-2 py-0.5 text-slate-900"
-                              />
-                            )}
-                            <span>.</span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </>
-            )}
-          </section>
-
-          {/* SECTION 3: WORD BANK (Auto-Tracker + Tap-to-Tick + Smartboard/Touch Drag-and-Drop) */}
-          <section className="space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-white px-3 py-1.5 rounded-md">
-              <div className="flex items-center gap-2.5">
-                <h2 className="font-display text-sm font-bold">{ws.wordBankTitle}</h2>
-                {!readOnly && !isPrintBlank && (
-                  <span className="no-print text-[11px] text-sky-300 font-normal hidden sm:inline">
-                    Tap to tick · Drag onto any writing box below
-                  </span>
-                )}
-              </div>
-              {!isPrintBlank && (
-                <span
-                  className={`font-mono text-xs font-bold ${
-                    matchedWords.size >= ws.wordBankTarget ? 'text-emerald-300' : 'text-amber-300'
-                  }`}
-                >
-                  {matchedWords.size} / {ws.wordBankTarget}+ used
-                </span>
-              )}
-            </div>
-
-            {!isSectionOpen('wordbank') ? (
-              <div className="rounded-lg border border-slate-300 bg-slate-100 p-4 text-xs text-slate-600 flex items-center gap-2">
-                <Lock className="w-4 h-4 text-slate-500" />
-                <span>Waiting for your teacher to unlock Section 3 (WORD BANK).</span>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {ws.wordBankColumns.map((col) => (
-                  <div
-                    key={col.heading}
-                    className="rounded-lg border border-slate-300 bg-slate-50/70 p-3 space-y-2"
-                  >
-                    <h3 className="text-xs font-bold text-slate-900 border-b border-slate-300 pb-1">
-                      {col.heading}
-                    </h3>
-                    <div className="flex flex-wrap gap-1.5">
-                      {col.words.map((word) => {
-                        const used = !isPrintBlank && matchedWords.has(word.toLowerCase());
-                        const isDraggingThis = dragChip?.word === word;
-                        return (
-                          <button
-                            key={word}
-                            type="button"
-                            disabled={readOnly || isPrintBlank}
-                            onPointerDown={(e) => handleChipPointerDown(e, word)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                toggleManualWord(word);
-                              }
-                            }}
-                            className={`touch-none select-none inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium border transition-colors cursor-grab active:cursor-grabbing disabled:cursor-default ${
-                              isDraggingThis
-                                ? 'bg-sky-100 border-sky-500 text-sky-950 opacity-50'
-                                : used
-                                  ? 'bg-emerald-100 border-emerald-500 text-emerald-950 font-semibold'
-                                  : 'bg-white border-slate-300 text-slate-800 hover:border-sky-500'
-                            }`}
-                          >
-                            {!readOnly && !isPrintBlank && (
-                              <GripVertical className="no-print w-3 h-3 text-slate-400 shrink-0" />
-                            )}
-                            <span
-                              className={`w-3.5 h-3.5 rounded-sm border flex items-center justify-center text-[9px] shrink-0 ${
-                                used
-                                  ? 'bg-emerald-600 border-emerald-600 text-white'
-                                  : 'border-slate-400 bg-white'
-                              }`}
-                            >
-                              {used && '✓'}
-                            </span>
-                            <span>{word}</span>
-                          </button>
                         );
                       })}
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+                  )}
+                </div>
+              )}
+            </section>
 
-          {/* SECTION 4: BIG CHALLENGE (Differentiated Guided vs Challenge Track) */}
-          <section className="space-y-3">
-            <div className="flex items-center justify-between gap-2 bg-slate-900 text-white px-3 py-1.5 rounded-md">
-              <h2 className="font-display text-sm font-bold">{ws.challengeTitle}</h2>
-              <span className="font-mono text-[11px] text-sky-300">
-                {track === 'guided' ? 'Guided Track (3–4★)' : 'Challenge Track (5★)'}
-              </span>
-            </div>
-
-            {!isSectionOpen('challenge') ? (
-              <div className="rounded-lg border border-slate-300 bg-slate-100 p-4 text-xs text-slate-600 flex items-center gap-2">
-                <Lock className="w-4 h-4 text-slate-500" />
-                <span>Waiting for your teacher to unlock Section 4 (BIG CHALLENGE).</span>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {/* Inline Option Indicator */}
-                <div className="flex flex-wrap items-center gap-4 text-xs text-slate-700">
-                  <button
-                    type="button"
-                    disabled={readOnly || isPrintBlank}
-                    onClick={() => onChangeTrack('guided')}
-                    className="inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-default"
-                  >
-                    <span
-                      className={`w-4 h-4 rounded border flex items-center justify-center text-[10px] font-bold ${
-                        !isPrintBlank && track === 'guided'
-                          ? 'bg-emerald-600 border-emerald-600 text-white'
-                          : 'border-slate-500 bg-white'
-                      }`}
-                    >
-                      {!isPrintBlank && track === 'guided' && '✓'}
-                    </span>
-                    <span className={track === 'guided' ? 'font-bold text-slate-950' : ''}>
-                      {ws.guidedOptionLabel}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={readOnly || isPrintBlank}
-                    onClick={() => onChangeTrack('challenge')}
-                    className="inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-default"
-                  >
-                    <span
-                      className={`w-4 h-4 rounded border flex items-center justify-center text-[10px] font-bold ${
-                        !isPrintBlank && track === 'challenge'
-                          ? 'bg-indigo-600 border-indigo-600 text-white'
-                          : 'border-slate-500 bg-white'
-                      }`}
-                    >
-                      {!isPrintBlank && track === 'challenge' && '✓'}
-                    </span>
-                    <span className={track === 'challenge' ? 'font-bold text-slate-950' : ''}>
-                      {ws.challengeOptionLabel}
-                    </span>
-                  </button>
+            {/* QUADRANT 3 (Bottom-Left): BIG CHALLENGE */}
+            <section className="flex flex-col space-y-1.5 print-avoid-break">
+              <div className="flex items-center justify-between gap-2 min-h-[38px]">
+                <div className="flex items-center gap-2">
+                  <BrainWeightlifterSvg className="w-12 h-8 shrink-0" />
+                  <h2 className="text-[14px] font-bold leading-snug text-slate-950">
+                    <span>BIG CHALLENGE: </span>
+                    <span>{ws.challengeInstruction}</span>
+                  </h2>
                 </div>
 
-                {/* GUIDED TRACK VIEW */}
-                {track === 'guided' ? (
-                  <div className="space-y-2.5">
-                    {ws.guidedLines.map((line) => (
-                      <div
-                        key={line.id}
-                        className="flex flex-wrap items-baseline gap-1.5 text-sm leading-relaxed text-slate-900 border-b border-slate-200 pb-2"
-                      >
-                        {line.segments.map((seg, sIdx) =>
-                          seg.fieldId ? (
-                            isPrintBlank ? (
-                              <span
-                                key={sIdx}
-                                className={`inline-block border-b border-slate-600 h-5 ${
-                                  seg.widthClass || 'w-48'
-                                }`}
-                              />
-                            ) : (
-                              <input
-                                key={sIdx}
-                                type="text"
-                                data-wb-drop-field={seg.fieldId}
-                                readOnly={readOnly}
-                                value={displayVal(seg.fieldId)}
-                                onChange={(e) => onChangeAnswer(seg.fieldId!, e.target.value)}
-                                placeholder={seg.placeholder}
-                                className={`px-2 py-0.5 text-sm font-medium text-slate-950 rounded-t focus:outline-none transition-all ${
-                                  dragChip?.hoverFieldId === seg.fieldId
-                                    ? 'bg-emerald-100 border-2 border-emerald-600 ring-2 ring-emerald-400/60'
-                                    : dragChip
-                                      ? 'bg-sky-50 border-2 border-dashed border-sky-500'
-                                      : 'bg-sky-50/70 border-b-2 border-sky-400 focus:border-sky-700 focus:bg-white'
-                                } ${seg.widthClass || 'w-48'}`}
-                              />
-                            )
-                          ) : (
-                            <span key={sIdx}>{seg.text}</span>
-                          ),
-                        )}
-                      </div>
-                    ))}
+                {ws.challengeMode === 'canvas' && !isPrintBlank && (
+                  <div className="no-print inline-flex items-center bg-slate-100 border border-slate-300 rounded-md p-0.5 text-[11px] font-semibold shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setWs4View('canvas')}
+                      className={`px-2 py-0.5 rounded flex items-center gap-1 cursor-pointer ${
+                        ws4View === 'canvas'
+                          ? 'bg-[#6BA39E] text-white'
+                          : 'text-slate-700 hover:text-slate-950'
+                      }`}
+                    >
+                      <PenTool className="w-3 h-3" />
+                      <span>Sketch</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setWs4View('pitch')}
+                      className={`px-2 py-0.5 rounded cursor-pointer ${
+                        ws4View === 'pitch'
+                          ? 'bg-[#6BA39E] text-white'
+                          : 'text-slate-700 hover:text-slate-950'
+                      }`}
+                    >
+                      Pitch Script
+                    </button>
                   </div>
-                ) : (
-                  /* CHALLENGE TRACK VIEW */
-                  <div className="space-y-3">
-                    <div className="rounded-lg bg-indigo-50 border border-indigo-200 p-3 space-y-2">
-                      <p className="text-xs font-semibold text-indigo-950 leading-relaxed">
-                        {ws.challengePrompt}
-                      </p>
-                      <div className="flex flex-wrap gap-3 text-[11px] text-indigo-900">
-                        {ws.challengeChecklist.map((chk) => (
-                          <span key={chk} className="inline-flex items-center gap-1">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                            <span>{chk}</span>
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+                )}
+              </div>
 
-                    {isPrintBlank ? (
-                      <div className="space-y-6 pt-3">
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <div key={n} className="border-b border-slate-500 h-5" />
-                        ))}
+              {!isSectionOpen('challenge') ? (
+                <div className="flex-1 min-h-[265px] rounded-xl border-[2.5px] border-[#6BA39E] bg-slate-50 flex items-center justify-center p-4 text-xs text-slate-600 gap-2">
+                  <Lock className="w-4 h-4" />
+                  <span>Waiting for teacher to unlock BIG CHALLENGE.</span>
+                </div>
+              ) : (
+                <div className="flex-1 min-h-[265px] rounded-xl border-[2.5px] border-[#6BA39E] bg-white p-4 flex flex-col justify-between">
+                  {/* WS4 Design Canvas Mode (matches PDF #4 large blank drawing box!) */}
+                  {ws.challengeMode === 'canvas' ? (
+                    ws4View === 'canvas' || isPrintBlank ? (
+                      <div className="flex-1 flex flex-col gap-2">
+                        {ws.ws4Spots && !isPrintBlank && (
+                          <div className="no-print flex flex-wrap items-center gap-2 text-[11px]">
+                            <span className="font-bold text-slate-700">Target Spot:</span>
+                            {ws.ws4Spots.map((spot) => {
+                              const active = displayVal('ws4_spot') === spot;
+                              return (
+                                <button
+                                  key={spot}
+                                  type="button"
+                                  disabled={readOnly}
+                                  onClick={() => {
+                                    SoundFX.playClick();
+                                    onChangeAnswer('ws4_spot', spot);
+                                  }}
+                                  className={`px-2 py-0.5 rounded border font-semibold cursor-pointer ${
+                                    active
+                                      ? 'bg-[#6BA39E] border-[#4d847f] text-white'
+                                      : 'bg-slate-50 border-slate-300 text-slate-700 hover:border-slate-500'
+                                  }`}
+                                >
+                                  {spot}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                        <div className="flex-1 min-h-[210px]">
+                          <SketchBlueprintPad
+                            variant="blueprint"
+                            value={displayVal('ws4_blueprint_img')}
+                            onChange={(img) => onChangeAnswer('ws4_blueprint_img', img)}
+                            readOnly={readOnly}
+                            printBlank={isPrintBlank}
+                            spotLabel={displayVal('ws4_spot') || undefined}
+                          />
+                        </div>
+                      </div>
+                    ) : track === 'guided' ? (
+                      <div className="flex-1 flex flex-col justify-evenly">
+                        {renderInlineFrames(ws.guidedLines)}
                       </div>
                     ) : (
-                      <div className="space-y-1">
+                      <div className="flex-1 flex flex-col gap-2">
+                        <p className="text-xs font-semibold text-slate-700">{ws.challengePrompt}</p>
                         <textarea
                           rows={5}
                           data-wb-drop-field={`${ws.id}_challenge_free`}
                           readOnly={readOnly}
                           value={freeText}
-                          onChange={(e) =>
-                            onChangeAnswer(`${ws.id}_challenge_free`, e.target.value)
-                          }
-                          placeholder="Write your original Primary 5 paragraph here (or drag Word Bank phrases in)..."
-                          className={`w-full rounded-lg p-3 text-sm text-slate-900 leading-relaxed focus:outline-none transition-all ${
-                            dragChip?.hoverFieldId === `${ws.id}_challenge_free`
-                              ? 'bg-emerald-50 border-2 border-emerald-600 ring-2 ring-emerald-400/60'
-                              : dragChip
-                                ? 'bg-indigo-50/40 border-2 border-dashed border-sky-500'
-                                : 'bg-white border-2 border-slate-300 focus:border-indigo-600'
-                          }`}
+                          onChange={(e) => onChangeAnswer(`${ws.id}_challenge_free`, e.target.value)}
+                          placeholder="Write your 2050 Mayor Pitch (or drag Word Bank chips here)..."
+                          className="w-full flex-1 border border-slate-300 rounded-lg px-3 py-1 text-sm font-semibold text-[#1e3a8a] paper-ruled-lines focus:outline-none"
                         />
-                        <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono">
-                          <span>Word count: {freeWordCount} words</span>
-                          <span>Target: 35+ words &amp; {ws.wordBankTarget}+ Word Bank words</span>
-                        </div>
                       </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Star Check Self-Rating */}
-                <div className="pt-2 flex flex-wrap items-center gap-2 text-xs">
-                  <strong className="text-slate-900 mr-1">Star Check:</strong>
-                  {(
-                    [
-                      { val: '5', label: ws.starLabels.s5 },
-                      { val: '4', label: ws.starLabels.s4 },
-                      { val: '3', label: ws.starLabels.s3 },
-                    ] as const
-                  ).map((st) => {
-                    const active = displayVal(`${ws.id}_stars`) === st.val;
-                    return (
-                      <button
-                        key={st.val}
-                        type="button"
-                        disabled={readOnly || isPrintBlank}
-                        onClick={() => {
-                          SoundFX.playSuccess();
-                          onChangeAnswer(`${ws.id}_stars`, st.val);
-                        }}
-                        className={`px-2.5 py-1 rounded-md border font-semibold inline-flex items-center gap-1 cursor-pointer disabled:cursor-default ${
-                          active
-                            ? 'bg-amber-400 border-amber-500 text-slate-950'
-                            : 'bg-slate-50 border-slate-300 text-slate-700 hover:border-amber-400'
-                        }`}
-                      >
-                        <Star className={`w-3.5 h-3.5 ${active ? 'fill-slate-950' : ''}`} />
-                        <span>{st.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </section>
-
-          {/* SECTION 5: EARLY-FINISHER BONUS MISSION (Differentiated Extension) */}
-          <section className="pt-2">
-            {isBonusUnlocked || isPrintBlank ? (
-              <div className="rounded-xl border-2 border-amber-500 bg-amber-50/70 p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                    <div>
-                      <h2 className="font-display text-sm font-bold text-slate-950">
-                        5. {ws.bonus.title}
-                      </h2>
-                      <p className="text-[11px] text-amber-900">
-                        {ws.bonus.subtitle} · Est. {ws.bonus.estimatedMins}
-                        {timerSeconds !== undefined && timerSeconds > 0 && !isPrintBlank
-                          ? ` · Time left: ${formatShortTime(timerSeconds)}`
-                          : ''}
-                      </p>
+                    )
+                  ) : track === 'guided' ? (
+                    /* Guided Track: Official 3 Generous Sentence Frames inside Teal Box */
+                    <div className="flex-1 flex flex-col justify-evenly">
+                      {renderInlineFrames(ws.guidedLines)}
                     </div>
-                  </div>
+                  ) : (
+                    /* Challenge Track: Ruled Paper Lines inside Teal Box */
+                    <div className="flex-1 flex flex-col justify-between gap-2">
+                      <div className="no-print flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-700 bg-slate-50 rounded-md px-2.5 py-1.5 border border-slate-200">
+                        <span className="font-semibold">{ws.challengePrompt}</span>
+                        <span className="font-mono font-bold text-indigo-700">
+                          {freeWordCount} words
+                        </span>
+                      </div>
 
-                  {bonusDone && !isPrintBlank && (
-                    <span className="px-2.5 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-bold inline-flex items-center gap-1">
-                      <Award className="w-3.5 h-3.5" /> Bonus Complete!
-                    </span>
-                  )}
-                </div>
-
-                <p className="text-xs text-slate-800">{ws.bonus.prompt}</p>
-
-                <div className="space-y-2.5">
-                  {ws.bonus.fields.map((f) => (
-                    <div key={f.id} className="space-y-1">
-                      <label htmlFor={f.id} className="block text-xs font-bold text-slate-900">
-                        {f.label}
-                      </label>
                       {isPrintBlank ? (
-                        <div
-                          className={`border-b border-slate-500 ${f.multiline ? 'h-14' : 'h-6'}`}
-                        />
-                      ) : f.multiline ? (
-                        <textarea
-                          id={f.id}
-                          data-wb-drop-field={f.id}
-                          rows={2}
-                          readOnly={readOnly}
-                          value={displayVal(f.id)}
-                          onChange={(e) => onChangeAnswer(f.id, e.target.value)}
-                          placeholder={f.placeholder}
-                          className={`w-full rounded-lg px-2.5 py-1.5 text-sm text-slate-900 focus:outline-none transition-all ${
-                            dragChip?.hoverFieldId === f.id
-                              ? 'bg-emerald-50 border-2 border-emerald-600 ring-2 ring-emerald-400/60'
-                              : dragChip
-                                ? 'bg-white border-2 border-dashed border-sky-500'
-                                : 'bg-white border border-amber-300 focus:border-amber-600'
-                          }`}
-                        />
+                        <div className="space-y-7 pt-3">
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <div
+                              key={n}
+                              className="border-b-[1.75px] border-dashed border-slate-700 h-5"
+                            />
+                          ))}
+                        </div>
                       ) : (
-                        <input
-                          id={f.id}
-                          data-wb-drop-field={f.id}
-                          type="text"
+                        <textarea
+                          rows={6}
+                          data-wb-drop-field={`${ws.id}_challenge_free`}
                           readOnly={readOnly}
-                          value={displayVal(f.id)}
-                          onChange={(e) => onChangeAnswer(f.id, e.target.value)}
-                          placeholder={f.placeholder}
-                          className={`w-full rounded-lg px-2.5 py-1.5 text-sm text-slate-900 focus:outline-none transition-all ${
-                            dragChip?.hoverFieldId === f.id
-                              ? 'bg-emerald-50 border-2 border-emerald-600 ring-2 ring-emerald-400/60'
+                          value={freeText}
+                          onChange={(e) => onChangeAnswer(`${ws.id}_challenge_free`, e.target.value)}
+                          placeholder="Write on the lines (or drag Word Bank phrases onto this box)..."
+                          className={`w-full flex-1 px-2 py-0.5 text-sm font-semibold text-[#1e3a8a] paper-ruled-lines focus:outline-none transition-all ${
+                            dragChip?.hoverFieldId === `${ws.id}_challenge_free`
+                              ? 'bg-emerald-50 ring-2 ring-emerald-500'
                               : dragChip
-                                ? 'bg-white border-2 border-dashed border-sky-500'
-                                : 'bg-white border border-amber-300 focus:border-amber-600'
+                                ? 'bg-sky-50/50'
+                                : 'bg-white'
                           }`}
                         />
                       )}
                     </div>
-                  ))}
+                  )}
                 </div>
+              )}
+            </section>
 
-                {!readOnly && !isPrintBlank && !bonusDone && (
-                  <div className="no-print flex justify-end">
-                    <button
-                      type="button"
-                      onClick={handleFinishBonus}
-                      className="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Award className="w-4 h-4" />
-                      <span>Submit Bonus Mission (+1 Star!)</span>
-                    </button>
-                  </div>
-                )}
+            {/* QUADRANT 4 (Bottom-Right): OFFICIAL 2-COLUMN LAVENDER WORD BANK */}
+            <section className="flex flex-col space-y-1.5 print-avoid-break">
+              <div className="flex items-center gap-2 min-h-[38px]">
+                <WordBankCheckSvg className="w-9 h-8 shrink-0" />
+                <h2 className="text-[14px] font-bold leading-snug text-slate-950">
+                  <span>WORD BANK: </span>
+                  <span>{ws.wordBankInstruction}</span>
+                </h2>
               </div>
-            ) : (
-              /* Locked Early-Finisher Teaser Card */
-              <div className="no-print rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-slate-200 text-slate-600 flex items-center justify-center shrink-0">
-                    <Lock className="w-4 h-4" />
-                  </div>
+
+              {!isSectionOpen('wordbank') ? (
+                <div className="flex-1 min-h-[265px] rounded-xl border-2 border-[#BCC3E6] bg-slate-50 flex items-center justify-center p-4 text-xs text-slate-600 gap-2">
+                  <Lock className="w-4 h-4" />
+                  <span>Waiting for teacher to unlock WORD BANK.</span>
+                </div>
+              ) : (
+                <div className="flex-1 min-h-[265px] flex flex-col">
+                  <table className="w-full h-full border-collapse text-center table-fixed">
+                    <thead>
+                      <tr className="bg-[#BCC3E6]">
+                        {ws.wordBankPairColumns.map((col, cIdx) => (
+                          <th
+                            key={col.heading}
+                            className={`w-1/2 py-2.5 px-3 text-[15px] font-bold text-slate-950 underline underline-offset-2 ${
+                              cIdx === 0 ? 'border-r-[2px] border-white' : ''
+                            } border-b-[2px] border-white`}
+                          >
+                            {col.heading}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {Array.from({ length: wordBankRowCount }).map((_, rIdx) => {
+                        const rowBg = rIdx % 2 === 0 ? 'bg-[#E9ECF8]' : 'bg-[#D7DCF2]';
+                        return (
+                          <tr key={rIdx} className={rowBg}>
+                            {ws.wordBankPairColumns.map((col, cIdx) => {
+                              const word = col.words[rIdx] || '';
+                              const used =
+                                word && !isPrintBlank && matchedWords.has(word.toLowerCase());
+                              const isDraggingThis = dragChip?.word === word && word !== '';
+                              return (
+                                <td
+                                  key={`${rIdx}_${cIdx}`}
+                                  className={`p-0 border-b-[2px] border-white ${
+                                    cIdx === 0 ? 'border-r-[2px] border-white' : ''
+                                  }`}
+                                >
+                                  {word ? (
+                                    <button
+                                      type="button"
+                                      disabled={readOnly || isPrintBlank}
+                                      onPointerDown={(e) => handleChipPointerDown(e, word)}
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                          e.preventDefault();
+                                          toggleManualWord(word);
+                                        }
+                                      }}
+                                      className={`w-full h-full py-2 px-3 flex items-center justify-center gap-1.5 text-[15px] font-medium transition-colors touch-none select-none cursor-grab active:cursor-grabbing disabled:cursor-default ${
+                                        isDraggingThis
+                                          ? 'bg-sky-200 text-sky-950 opacity-60'
+                                          : used
+                                            ? 'bg-emerald-100/90 text-emerald-950 font-bold'
+                                            : 'text-slate-950 hover:bg-indigo-200/50'
+                                      }`}
+                                    >
+                                      {used && !isPrintBlank && (
+                                        <Check className="no-print w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                                      )}
+                                      <span>{word}</span>
+                                    </button>
+                                  ) : (
+                                    <div className="py-2 px-3">&nbsp;</div>
+                                  )}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          </div>
+        </article>
+
+        {/* ====================================================================
+            ONLINE COMPANION: SELF-CHECK STARS & EARLY-FINISHER BONUS (Page 2 / .no-print)
+            ==================================================================== */}
+        <section className="no-print rounded-xl bg-[#111C30] border border-slate-800 p-4 space-y-4">
+          {/* Star Self-Rating Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <strong className="text-sky-300 font-display text-sm">My Star Self-Check:</strong>
+              {(
+                [
+                  { val: '5', label: ws.starLabels.s5 },
+                  { val: '4', label: ws.starLabels.s4 },
+                  { val: '3', label: ws.starLabels.s3 },
+                ] as const
+              ).map((st) => {
+                const active = displayVal(`${ws.id}_stars`) === st.val;
+                return (
+                  <button
+                    key={st.val}
+                    type="button"
+                    disabled={readOnly}
+                    onClick={() => {
+                      SoundFX.playSuccess();
+                      onChangeAnswer(`${ws.id}_stars`, st.val);
+                    }}
+                    className={`px-3 py-1.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-default ${
+                      active
+                        ? 'bg-amber-400 text-slate-950 border-amber-300'
+                        : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-slate-500'
+                    }`}
+                  >
+                    <Star className={`w-3.5 h-3.5 ${active ? 'fill-slate-950' : 'text-amber-300'}`} />
+                    <span>{st.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {ws.id === 'ws4' && (
+              <span className="text-xs text-slate-400">
+                Tip: Switch <strong className="text-white">BIG CHALLENGE</strong> above between{' '}
+                <strong className="text-emerald-300">Sketch</strong> and{' '}
+                <strong className="text-sky-300">Pitch Script</strong>!
+              </span>
+            )}
+          </div>
+
+          {/* Early-Finisher Bonus Mission */}
+          {isBonusUnlocked ? (
+            <div className="rounded-xl border border-dashed border-amber-400/50 bg-slate-900/80 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
                   <div>
-                    <h3 className="font-display text-sm font-bold text-slate-900">
-                      Early-Finisher Bonus Mission (Locked)
+                    <h3 className="font-display text-sm font-bold text-white">
+                      Early-Finisher Bonus: {ws.bonus.title}
                     </h3>
-                    <p className="text-xs text-slate-600">
-                      {bonusGate === 'locked'
-                        ? 'Your teacher has locked the Bonus Mission for now.'
-                        : timerSeconds === 0
-                          ? 'Timer finished — eyes up and tablets flat!'
-                          : `Complete at least 80% of Sections 1–4 with time remaining to unlock "${ws.bonus.title}" (${progressPct}% done).`}
+                    <p className="text-xs text-slate-400">
+                      {ws.bonus.subtitle} · Est. {ws.bonus.estimatedMins}
+                      {timerSeconds !== undefined && timerSeconds > 0
+                        ? ` · Time left: ${formatShortTime(timerSeconds)}`
+                        : ''}
                     </p>
                   </div>
                 </div>
-
-                {isTeacherView && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      SoundFX.playReveal();
-                      setTeacherPreviewBonus(true);
-                    }}
-                    className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Unlock className="w-3.5 h-3.5" />
-                    <span>Preview Bonus (Teacher)</span>
-                  </button>
+                {bonusDone && (
+                  <span className="px-2.5 py-1 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-bold inline-flex items-center gap-1">
+                    <Award className="w-3.5 h-3.5" /> Bonus Complete!
+                  </span>
                 )}
               </div>
-            )}
-          </section>
-        </article>
+
+              <p className="text-xs text-slate-300">{ws.bonus.prompt}</p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {ws.bonus.fields.map((f) => (
+                  <div key={f.id} className="space-y-1">
+                    <label htmlFor={f.id} className="block text-xs font-semibold text-sky-300">
+                      {f.label}
+                    </label>
+                    {f.multiline ? (
+                      <textarea
+                        id={f.id}
+                        data-wb-drop-field={f.id}
+                        rows={2}
+                        readOnly={readOnly}
+                        value={displayVal(f.id)}
+                        onChange={(e) => onChangeAnswer(f.id, e.target.value)}
+                        placeholder={f.placeholder}
+                        className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-sm text-white focus:outline-none focus:border-amber-400"
+                      />
+                    ) : (
+                      <input
+                        id={f.id}
+                        data-wb-drop-field={f.id}
+                        type="text"
+                        readOnly={readOnly}
+                        value={displayVal(f.id)}
+                        onChange={(e) => onChangeAnswer(f.id, e.target.value)}
+                        placeholder={f.placeholder}
+                        className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-sm text-white focus:outline-none focus:border-amber-400"
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {!readOnly && !bonusDone && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={handleFinishBonus}
+                    className="px-4 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Award className="w-4 h-4" />
+                    <span>Submit Bonus Mission (+1 Star!)</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-slate-700 bg-slate-900/50 p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center shrink-0">
+                  <Lock className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-display text-xs font-bold text-white">
+                    Early-Finisher Bonus Mission (Locked)
+                  </h3>
+                  <p className="text-[11px] text-slate-400">
+                    {bonusGate === 'locked'
+                      ? 'Your teacher has locked the Bonus Mission for now.'
+                      : timerSeconds === 0
+                        ? 'Timer finished — eyes up and tablets flat!'
+                        : `Complete 80%+ of the worksheet quadrants to unlock "${ws.bonus.title}" (${progressPct}% done).`}
+                  </p>
+                </div>
+              </div>
+
+              {isTeacherView && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    SoundFX.playReveal();
+                    setTeacherPreviewBonus(true);
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Unlock className="w-3.5 h-3.5" />
+                  <span>Preview Bonus (Teacher)</span>
+                </button>
+              )}
+            </div>
+          )}
+        </section>
       </div>
 
       {/* Floating Smartboard / Touch Drag Preview Portal */}
